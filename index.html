@@ -25,6 +25,7 @@
             --launcher-overlay-alpha: 0.2;
             --launcher-surface-opacity: 1;
             --editor-surface-opacity: 1;
+            --zen-tint-scale: 1;
             font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
             font-size: 14px;
             font-weight: 700;
@@ -6093,9 +6094,9 @@
 
         :root {
             --zen-shell: #1c1c1c;
-            --zen-plate: #262626;
-            --zen-tile: #303030;
-            --zen-hover: #3a3a3a;
+            --zen-plate: rgba(38, 38, 38, calc(0.70 * var(--zen-tint-scale, 1)));
+            --zen-tile: rgba(48, 48, 48, calc(0.82 * var(--zen-tint-scale, 1)));
+            --zen-hover: rgba(58, 58, 58, calc(0.90 * var(--zen-tint-scale, 1)));
             --zen-ink: #ffffff;
             --zen-soft: #c8c8c8;
             --zen-muted: #8c8c8c;
@@ -6107,9 +6108,9 @@
 
         body[data-theme="light"] {
             --zen-shell: #e7ebf0;
-            --zen-plate: #f7f8fa;
-            --zen-tile: #ffffff;
-            --zen-hover: #e4e9ef;
+            --zen-plate: rgba(247, 248, 250, calc(0.74 * var(--zen-tint-scale, 1)));
+            --zen-tile: rgba(255, 255, 255, calc(0.86 * var(--zen-tint-scale, 1)));
+            --zen-hover: rgba(228, 233, 239, calc(0.92 * var(--zen-tint-scale, 1)));
             --zen-ink: #1c1c1c;
             --zen-soft: #3d4650;
             --zen-muted: #6a7380;
@@ -6961,7 +6962,7 @@
         }
 
         :root {
-            --zen-acrylic: rgba(28, 28, 28, 0.58);
+            --zen-acrylic: rgba(28, 28, 28, calc(0.58 * var(--zen-tint-scale, 1)));
             --zen-acrylic-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.02));
             --zen-acrylic-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E");
             --zen-acrylic-blur: 28px;
@@ -6969,7 +6970,7 @@
         }
 
         body[data-theme="light"] {
-            --zen-acrylic: rgba(236, 240, 244, 0.62);
+            --zen-acrylic: rgba(236, 240, 244, calc(0.62 * var(--zen-tint-scale, 1)));
             --zen-acrylic-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.12));
         }
 
@@ -6995,17 +6996,68 @@
         }
 
         #launcher-shell,
+        body[data-theme="light"] #launcher-shell {
+            opacity: 1;
+        }
+
+        #launcher-shell,
         body[data-theme="light"] #launcher-shell,
         #editor-s-surface,
         body[data-theme="light"] #editor-s-surface,
         #editor[data-panel="settings"] #editor-s-surface,
         body[data-theme="light"] #editor[data-panel="settings"] #editor-s-surface,
-        #slot-editor {
+        #slot-editor,
+        .program-browser {
             background-color: var(--zen-acrylic);
             background-image: var(--zen-acrylic-sheen), var(--zen-acrylic-noise);
             background-size: auto, 140px 140px;
             background-repeat: no-repeat, repeat;
             box-shadow: inset 0 0 0 1px var(--hairline, rgba(255, 255, 255, 0.12));
+        }
+
+        #right-box,
+        #gallery-area > .gallery-entry:not(.zen-slot-add),
+        #gallery-area > button.zen-slot-add,
+        .setting-item-card,
+        .setting-add-card,
+        .program-picker-card,
+        .program-browser-item {
+            background: var(--zen-plate);
+            background-image: none;
+        }
+
+        #icon-area > .icon-entry > a,
+        #icon-area > .icon-entry > .launcher,
+        #icon-area > button.icon-entry,
+        #search-area,
+        #folder-area .list-item,
+        #folder-area .zen-slot-add,
+        #footer-power,
+        #footer-settings,
+        #launcher-brand,
+        #footer-folder > .zen-icon-button,
+        #weather-bar,
+        .gallery-name,
+        #gallery-area > .gallery-entry > a,
+        #gallery-area > .gallery-entry > .launcher {
+            background: var(--zen-tile);
+        }
+
+        #icon-area > .icon-entry:hover > a,
+        #icon-area > .icon-entry:hover > .launcher,
+        #icon-area > button.icon-entry:hover,
+        #folder-area .list-item:hover,
+        #folder-area .zen-slot-add:hover,
+        #footer .zen-icon-button:hover,
+        #footer-folder .zen-icon-button:hover,
+        #launcher-brand:hover,
+        .setting-item-card:hover,
+        .setting-add-card:hover,
+        .program-browser-item:hover,
+        .weather-hover-card {
+            background: var(--zen-hover);
+            transform: none;
+            box-shadow: none;
         }
 
         #editor {

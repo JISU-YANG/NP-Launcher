@@ -70,11 +70,11 @@ function applyAppearanceSettingsToDocument(settings) {
     const normalizedSettings = normalizeAppearanceSettings(settings);
     const { launcherTransparency, themeMode, revealOnHover, grayscaleUntilHover } = normalizedSettings;
     const effectiveTransparencyRatio = (launcherTransparency / 100) * (MAX_EFFECTIVE_LAUNCHER_TRANSPARENCY / 100);
-    const baseSurfaceOpacity = `${(1 - effectiveTransparencyRatio).toFixed(3)}`;
-    const surfaceOpacity = revealOnHover && document.documentElement.dataset.launcherHovered === 'true'
-        ? '1'
-        : baseSurfaceOpacity;
-    const launcherHighlightOpacity = `${(Number.parseFloat(surfaceOpacity) * 0.76).toFixed(3)}`;
+    const baseTintScale = 1 - effectiveTransparencyRatio;
+    const tintScale = revealOnHover && document.documentElement.dataset.launcherHovered === 'true'
+        ? 1
+        : baseTintScale;
+    const tintScaleText = tintScale.toFixed(3);
     const rootStyle = document.documentElement.style;
     const launcherShell = document.getElementById('launcher-shell');
     const editorElement = document.getElementById('editor');
@@ -88,28 +88,25 @@ function applyAppearanceSettingsToDocument(settings) {
         document.body.dataset.mediaGrayscale = grayscaleUntilHover ? 'true' : 'false';
     }
 
-    rootStyle.setProperty('--launcher-shell-alpha', surfaceOpacity);
-    rootStyle.setProperty('--launcher-top-strip-alpha', surfaceOpacity);
-    rootStyle.setProperty('--launcher-highlight-alpha', launcherHighlightOpacity);
-    rootStyle.setProperty('--editor-head-alpha', surfaceOpacity);
-    rootStyle.setProperty('--editor-head-opacity', surfaceOpacity);
+    rootStyle.setProperty('--zen-tint-scale', tintScaleText);
+    rootStyle.setProperty('--launcher-shell-alpha', '1');
+    rootStyle.setProperty('--launcher-top-strip-alpha', '1');
+    rootStyle.setProperty('--launcher-highlight-alpha', '0.76');
+    rootStyle.setProperty('--editor-head-alpha', '1');
+    rootStyle.setProperty('--editor-head-opacity', '1');
     rootStyle.setProperty('--editor-surface-opacity', '1');
     rootStyle.setProperty('--launcher-panel-alpha', '0.96');
     rootStyle.setProperty('--launcher-card-alpha', '1');
     rootStyle.setProperty('--launcher-soft-card-alpha', '0.48');
     rootStyle.setProperty('--launcher-list-alpha', '1');
     rootStyle.setProperty('--launcher-overlay-alpha', '0.2');
-    rootStyle.setProperty('--launcher-surface-opacity', surfaceOpacity);
+    rootStyle.setProperty('--launcher-surface-opacity', '1');
 
     if (launcherShell) {
-        launcherShell.style.opacity = surfaceOpacity;
+        launcherShell.style.opacity = '1';
     }
     if (editorElement) {
-        const isExpandedActive = editorElement.classList.contains('open')
-            || editorElement.classList.contains('closing')
-            || editorElement.classList.contains('expanding')
-            || editorElement.classList.contains('open-ready');
-        editorElement.style.setProperty('--editor-head-opacity', isExpandedActive ? '1' : surfaceOpacity);
+        editorElement.style.setProperty('--editor-head-opacity', '1');
     }
 
     window.dispatchEvent(new CustomEvent('zen-launcher:appearance-change', {
@@ -688,7 +685,7 @@ class ZenLauncherPreferences {
             }
             .program-picker-card {
                 display:flex; flex-direction:column; gap:6px; padding:12px 14px; border-radius:16px;
-                background:linear-gradient(180deg, rgba(42,42,42,0.96), rgba(28,28,28,0.98));
+                background:var(--zen-plate, rgba(38,38,38,0.70));
                 border:1px solid rgba(255,255,255,0.08); box-sizing:border-box;
             }
             .program-picker-control { display:flex; flex-direction:column; align-items:flex-start; gap:8px; min-width:0; }
@@ -732,7 +729,10 @@ class ZenLauncherPreferences {
                 pointer-events:none;
                 transform:translateY(12px);
                 transition:opacity 0.24s ease, transform 0.34s cubic-bezier(0.25, 0.8, 0.2, 1), visibility 0s linear 0.34s;
-                background:var(--zen-shell, #1c1c1c);
+                background-color:var(--zen-acrylic, rgba(28, 28, 28, 0.58));
+                background-image:var(--zen-acrylic-sheen), var(--zen-acrylic-noise);
+                background-size:auto, 140px 140px;
+                background-repeat:no-repeat, repeat;
                 border:none;
                 border-radius:0;
                 box-shadow:none;
@@ -778,10 +778,10 @@ class ZenLauncherPreferences {
             }
             .program-browser-item {
                 display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; padding:10px 12px; border:1px solid rgba(255,255,255,0.08);
-                border-radius:16px; background:linear-gradient(180deg, rgba(42,42,42,0.96), rgba(28,28,28,0.98)); color:#f1f1f1; text-align:left; cursor:pointer; box-sizing:border-box;
-                transition:background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+                border-radius:16px; background:var(--zen-plate, rgba(38,38,38,0.70)); color:#f1f1f1; text-align:left; cursor:pointer; box-sizing:border-box;
+                transition:background 0.18s ease, border-color 0.18s ease;
             }
-            .program-browser-item:hover { background:linear-gradient(180deg, rgba(50,50,50,0.98), rgba(32,32,32,0.98)); border-color:rgba(255,255,255,0.14); transform:translateY(-1px); }
+            .program-browser-item:hover { background:var(--zen-hover, rgba(58,58,58,0.90)); border-color:rgba(255,255,255,0.14); }
             .program-browser-item-title { font-size:11px; font-weight:800; line-height:1.35; word-break:break-word; }
             .program-browser-item-meta {
                 margin-top:3px;
@@ -1115,16 +1115,16 @@ class ZenLauncherPreferences {
             body[data-theme="light"] .program-browser-item,
             body[data-theme="light"] .theme-toggle-card {
                 border-color:rgba(84,92,104,0.1);
-                background:linear-gradient(180deg, rgba(249,251,253,0.98), var(--light-surface-bottom));
+                background:var(--zen-plate);
                 color:var(--light-text-default);
-                box-shadow:inset 0 1px 0 rgba(255,255,255,0.9), 0 12px 20px rgba(38,46,58,0.08);
+                box-shadow:none;
             }
             body[data-theme="light"] .setting-item-card:hover,
             body[data-theme="light"] .setting-add-card:hover,
             body[data-theme="light"] .program-browser-item:hover,
             body[data-theme="light"] .theme-toggle-card:hover {
                 border-color:rgba(84,92,104,0.16);
-                background:linear-gradient(180deg, var(--light-surface-hover-top), var(--light-surface-hover-bottom));
+                background:var(--zen-hover);
             }
             body[data-theme="light"] .theme-toggle-card {
                 border-color:transparent;
@@ -1811,7 +1811,7 @@ class ZenLauncherPreferences {
         body.append(
             this.#createSettingRow({
                 title: '런처 투명도',
-                description: '0은 불투명, 100은 가장 투명합니다.',
+                description: '0은 기본 농도, 100은 가장 투명합니다. 글자와 아이콘은 선명하게 유지됩니다.',
                 control: rangeControl
             }),
             this.#createSettingRow({
