@@ -158,6 +158,7 @@ function showMainWindow() {
 
     mainWindow.show();
     mainWindow.focus();
+    refreshAcrylicMaterial(mainWindow);
     return true;
 }
 
@@ -869,6 +870,49 @@ function readLauncherLayout() {
     };
 }
 
+function applyAcrylicMaterial(win = mainWindow) {
+    if (!win || win.isDestroyed()) {
+        return;
+    }
+
+    try {
+        win.setBackgroundColor('#00000000');
+    } catch (error) {
+        console.warn('Transparent background failed:', error?.message || error);
+    }
+
+    if (process.platform === 'win32' && typeof win.setBackgroundMaterial === 'function') {
+        try {
+            win.setBackgroundMaterial('acrylic');
+        } catch (error) {
+            console.warn('Acrylic material failed:', error?.message || error);
+        }
+    }
+
+    if (process.platform === 'darwin' && typeof win.setVibrancy === 'function') {
+        try {
+            win.setVibrancy('under-window');
+        } catch (error) {
+            console.warn('Vibrancy failed:', error?.message || error);
+        }
+    }
+}
+
+function refreshAcrylicMaterial(win = mainWindow) {
+    if (!win || win.isDestroyed() || process.platform !== 'win32') {
+        applyAcrylicMaterial(win);
+        return;
+    }
+
+    applyAcrylicMaterial(win);
+
+    // Electron 29 frameless acrylic often needs a bounds nudge before DWM paints the blur.
+    const bounds = win.getBounds();
+    win.setBounds({ ...bounds, height: bounds.height + 1 }, false);
+    win.setBounds(bounds, false);
+    applyAcrylicMaterial(win);
+}
+
 function applyWindowShape(layout) {
     if (!mainWindow || mainWindow.isDestroyed() || typeof mainWindow.setShape !== 'function') {
         return;
@@ -917,6 +961,10 @@ function createWindow() {
         height: initialLayout.bounds.height,
         frame: false,
         transparent: true,
+        backgroundColor: '#00000000',
+        backgroundMaterial: process.platform === 'win32' ? 'acrylic' : undefined,
+        vibrancy: process.platform === 'darwin' ? 'under-window' : undefined,
+        visualEffectState: process.platform === 'darwin' ? 'active' : undefined,
         thickFrame: false,
         resizable: false,
         skipTaskbar: true,
@@ -962,6 +1010,7 @@ function createWindow() {
 
     win.removeMenu();
     mainWindow = win;
+    applyAcrylicMaterial(win);
     const refreshShortcutOnFocusChange = () => {
         refreshFullscreenMode();
     };
@@ -975,6 +1024,7 @@ function createWindow() {
         }
 
         win.webContents.send('zen-launcher:resource-saver', resourceSaverActive);
+        refreshAcrylicMaterial(win);
     });
 
     win.on('closed', () => {
