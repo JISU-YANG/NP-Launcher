@@ -1,8 +1,8 @@
 {
   "name": "zen-launcher",
   "productName": "ZEN Launcher",
-  "version": "2.3.8",
-  "releaseDate": "2026-11-09",
+  "version": "2.3.9",
+  "releaseDate": "2026-12-19",
   "description": "![](./doc/thumbnail-01.png)",
   "main": "main.js",
   "scripts": {
@@ -40,8 +40,8 @@
       "releaseType": "release"
     },
     "releaseInfo": {
-      "releaseName": "v2.3.8",
-      "releaseNotes": "아이콘을 편집할 때 추천에서 계산기, 시계, 메모장, 캡처도구, 그림판, 화상 키보드를 고를 수 있습니다.\n\n폴더 추천에는 바탕화면, 다운로드, 스크린샷, 휴지통, 카카오톡 받은 파일이 있습니다.\n\n갤러리 추천에는 MapleStory, Sudden Attack, League of Legends, VALORANT, BATTLEGROUNDS, Mabinogi가 있습니다. MapleStory, Sudden Attack, Mabinogi는 넥슨 플러그로, League of Legends와 VALORANT는 Riot Client로, BATTLEGROUNDS는 Steam으로 실행합니다. 포스터는 앱에 들어 있습니다.\n\n갤러리 여섯 번째 칸도 추가할 수 있습니다."
+      "releaseName": "v2.3.9",
+      "releaseNotes": "런처 배경을 투명한 블러 아크릴로 바꿨습니다.\n\n셸과 시트는 뒤 화면이 비치고, 폴더 열과 검색·아이콘 같은 조작 면은 그보다 조금만 진합니다.\n\n투명도 슬라이더는 틴트 농도만 바꾸고, 글자와 아이콘은 선명하게 둡니다.\n\n라이트 테마도 뒤 화면이 비치도록 맞췄습니다."
     },
     "win": {
       "icon": "src/app/ZEN-Launcher.png",
