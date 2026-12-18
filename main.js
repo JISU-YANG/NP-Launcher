@@ -888,9 +888,11 @@ function applyAcrylicMaterial(win = mainWindow) {
 
     if (process.platform === 'win32' && typeof win.setBackgroundMaterial === 'function') {
         try {
-            win.setBackgroundMaterial('acrylic');
+            // System acrylic paints an opaque #545454 fill on this frameless window,
+            // especially after the hide/show used to capture the desktop backdrop.
+            win.setBackgroundMaterial('none');
         } catch (error) {
-            console.warn('Acrylic material failed:', error?.message || error);
+            console.warn('Background material reset failed:', error?.message || error);
         }
     }
 
@@ -904,17 +906,6 @@ function applyAcrylicMaterial(win = mainWindow) {
 }
 
 function refreshAcrylicMaterial(win = mainWindow) {
-    if (!win || win.isDestroyed() || process.platform !== 'win32') {
-        applyAcrylicMaterial(win);
-        return;
-    }
-
-    applyAcrylicMaterial(win);
-
-    // Electron 29 frameless acrylic often needs a bounds nudge before DWM paints the blur.
-    const bounds = win.getBounds();
-    win.setBounds({ ...bounds, height: bounds.height + 1 }, false);
-    win.setBounds(bounds, false);
     applyAcrylicMaterial(win);
 }
 
@@ -985,6 +976,7 @@ async function captureAcrylicBackdrop(win = mainWindow) {
         } finally {
             if (wasVisible && !win.isDestroyed()) {
                 win.show();
+                applyAcrylicMaterial(win);
             }
         }
     })();
@@ -1062,7 +1054,7 @@ function createWindow() {
         frame: false,
         transparent: true,
         backgroundColor: '#00000000',
-        backgroundMaterial: process.platform === 'win32' ? 'acrylic' : undefined,
+        backgroundMaterial: process.platform === 'win32' ? 'none' : undefined,
         vibrancy: process.platform === 'darwin' ? 'under-window' : undefined,
         visualEffectState: process.platform === 'darwin' ? 'active' : undefined,
         thickFrame: false,
