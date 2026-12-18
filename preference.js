@@ -685,7 +685,7 @@ class ZenLauncherPreferences {
             }
             .program-picker-card {
                 display:flex; flex-direction:column; gap:6px; padding:12px 14px; border-radius:16px;
-                background:var(--zen-plate, rgba(38,38,38,0.90));
+                background:var(--zen-plate, rgba(32,32,32,0.94));
                 border:1px solid rgba(255,255,255,0.08); box-sizing:border-box;
             }
             .program-picker-control { display:flex; flex-direction:column; align-items:flex-start; gap:8px; min-width:0; }
@@ -729,7 +729,7 @@ class ZenLauncherPreferences {
                 pointer-events:none;
                 transform:translateY(12px);
                 transition:opacity 0.24s ease, transform 0.34s cubic-bezier(0.25, 0.8, 0.2, 1), visibility 0s linear 0.34s;
-                background-color:var(--zen-acrylic, rgba(28, 28, 28, 0.86));
+                background-color:var(--zen-acrylic, rgba(28, 28, 28, 0.93));
                 background-image:var(--zen-acrylic-sheen), var(--zen-acrylic-noise);
                 background-size:auto, 140px 140px;
                 background-repeat:no-repeat, repeat;
@@ -778,10 +778,10 @@ class ZenLauncherPreferences {
             }
             .program-browser-item {
                 display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; padding:10px 12px; border:1px solid rgba(255,255,255,0.08);
-                border-radius:16px; background:var(--zen-plate, rgba(38,38,38,0.90)); color:#f1f1f1; text-align:left; cursor:pointer; box-sizing:border-box;
+                border-radius:16px; background:var(--zen-plate, rgba(32,32,32,0.94)); color:#f1f1f1; text-align:left; cursor:pointer; box-sizing:border-box;
                 transition:background 0.18s ease, border-color 0.18s ease;
             }
-            .program-browser-item:hover { background:var(--zen-hover, rgba(58,58,58,0.96)); border-color:rgba(255,255,255,0.14); }
+            .program-browser-item:hover { background:var(--zen-hover, rgba(44,44,44,0.96)); border-color:rgba(255,255,255,0.14); }
             .program-browser-item-title { font-size:11px; font-weight:800; line-height:1.35; word-break:break-word; }
             .program-browser-item-meta {
                 margin-top:3px;
