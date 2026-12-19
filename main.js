@@ -74,7 +74,10 @@ const programCatalogService = new ProgramCatalogService({
 let mainWindow = null;
 let acrylicBackdropCapture = null;
 let acrylicBackdropTimer = null;
+let acrylicBackdropRefreshTimer = null;
+let acrylicBackdropHiding = false;
 let lastAcrylicBackdrop = null;
+const ACRYLIC_BACKDROP_REFRESH_MS = 700;
 let devWatchers = [];
 let pendingRelaunch = false;
 let activeSheetFit = 'closed';
@@ -164,6 +167,7 @@ function showMainWindow() {
     mainWindow.focus();
     refreshAcrylicMaterial(mainWindow);
     scheduleAcrylicBackdropCapture(mainWindow, 40);
+    startAcrylicBackdropRefresh(mainWindow);
     return true;
 }
 
@@ -924,6 +928,37 @@ function wait(ms) {
     });
 }
 
+function canCaptureBackdropWithoutHiding() {
+    return process.platform === 'win32' || process.platform === 'darwin';
+}
+
+function stopAcrylicBackdropRefresh() {
+    if (!acrylicBackdropRefreshTimer) {
+        return;
+    }
+
+    clearInterval(acrylicBackdropRefreshTimer);
+    acrylicBackdropRefreshTimer = null;
+}
+
+function startAcrylicBackdropRefresh(win = mainWindow) {
+    stopAcrylicBackdropRefresh();
+    if (!canCaptureBackdropWithoutHiding() || !win || win.isDestroyed()) {
+        return;
+    }
+
+    acrylicBackdropRefreshTimer = setInterval(() => {
+        if (!win || win.isDestroyed() || !win.isVisible() || resourceSaverActive) {
+            return;
+        }
+
+        captureAcrylicBackdrop(win).catch((error) => {
+            console.warn('Acrylic backdrop refresh failed:', error?.message || error);
+        });
+    }, ACRYLIC_BACKDROP_REFRESH_MS);
+    acrylicBackdropRefreshTimer.unref?.();
+}
+
 async function captureAcrylicBackdrop(win = mainWindow) {
     if (!win || win.isDestroyed()) {
         return null;
@@ -937,10 +972,27 @@ async function captureAcrylicBackdrop(win = mainWindow) {
         const wasVisible = win.isVisible();
         const bounds = win.getBounds();
         const display = screen.getDisplayMatching(bounds);
+        let excludedFromCapture = false;
+        let hiddenForCapture = false;
 
         if (wasVisible) {
-            win.hide();
-            await wait(60);
+            if (canCaptureBackdropWithoutHiding() && typeof win.setContentProtection === 'function') {
+                try {
+                    win.setContentProtection(true);
+                    excludedFromCapture = true;
+                    await wait(32);
+                } catch (error) {
+                    excludedFromCapture = false;
+                    console.warn('Capture exclusion failed:', error?.message || error);
+                }
+            }
+
+            if (!excludedFromCapture) {
+                acrylicBackdropHiding = true;
+                win.hide();
+                hiddenForCapture = true;
+                await wait(60);
+            }
         }
 
         try {
@@ -974,10 +1026,21 @@ async function captureAcrylicBackdrop(win = mainWindow) {
             console.warn('Acrylic backdrop capture failed:', error?.message || error);
             return null;
         } finally {
-            if (wasVisible && !win.isDestroyed()) {
-                win.show();
-                applyAcrylicMaterial(win);
+            if (!win.isDestroyed()) {
+                if (excludedFromCapture && typeof win.setContentProtection === 'function') {
+                    try {
+                        win.setContentProtection(false);
+                    } catch (error) {
+                        console.warn('Capture exclusion reset failed:', error?.message || error);
+                    }
+                }
+
+                if (hiddenForCapture && wasVisible) {
+                    win.show();
+                    applyAcrylicMaterial(win);
+                }
             }
+            acrylicBackdropHiding = false;
         }
     })();
 
@@ -1112,6 +1175,21 @@ function createWindow() {
     win.on('moved', () => {
         scheduleAcrylicBackdropCapture(win);
     });
+    win.on('show', () => {
+        if (acrylicBackdropHiding) {
+            return;
+        }
+
+        scheduleAcrylicBackdropCapture(win, 40);
+        startAcrylicBackdropRefresh(win);
+    });
+    win.on('hide', () => {
+        if (acrylicBackdropHiding) {
+            return;
+        }
+
+        stopAcrylicBackdropRefresh();
+    });
     applyLauncherLayout();
     win.loadFile('index.html');
     win.webContents.on('did-finish-load', () => {
@@ -1132,10 +1210,14 @@ function createWindow() {
                 if (!win.isDestroyed() && !win.isVisible()) {
                     win.show();
                 }
+                if (!win.isDestroyed() && win.isVisible()) {
+                    startAcrylicBackdropRefresh(win);
+                }
             });
     });
 
     win.on('closed', () => {
+        stopAcrylicBackdropRefresh();
         if (mainWindow === win) {
             mainWindow = null;
         }
@@ -1211,6 +1293,7 @@ app.whenReady().then(() => {
     screen.on('display-metrics-changed', () => {
         publishLauncherLayout();
         scheduleAcrylicBackdropCapture(mainWindow);
+        startAcrylicBackdropRefresh(mainWindow);
     });
     autoUpdaterController = setupGitHubAutoUpdater({
         getWindow: () => mainWindow,

@@ -6094,9 +6094,9 @@
 
         :root {
             --zen-shell: #1c1c1c;
-            --zen-plate: rgba(32, 32, 32, calc(0.96 * var(--zen-tint-scale, 1)));
-            --zen-tile: rgba(36, 36, 36, calc(0.97 * var(--zen-tint-scale, 1)));
-            --zen-hover: rgba(44, 44, 44, calc(0.98 * var(--zen-tint-scale, 1)));
+            --zen-plate: rgba(38, 38, 38, calc(0.64 * var(--zen-tint-scale, 1)));
+            --zen-tile: rgba(48, 48, 48, calc(0.72 * var(--zen-tint-scale, 1)));
+            --zen-hover: rgba(58, 58, 58, calc(0.80 * var(--zen-tint-scale, 1)));
             --zen-ink: #ffffff;
             --zen-soft: #c8c8c8;
             --zen-muted: #8c8c8c;
@@ -6108,9 +6108,9 @@
 
         body[data-theme="light"] {
             --zen-shell: #e7ebf0;
-            --zen-plate: rgba(237, 240, 244, calc(0.85 * var(--zen-tint-scale, 1)));
-            --zen-tile: rgba(238, 241, 245, calc(0.88 * var(--zen-tint-scale, 1)));
-            --zen-hover: rgba(228, 233, 239, calc(0.91 * var(--zen-tint-scale, 1)));
+            --zen-plate: rgba(247, 248, 250, calc(0.64 * var(--zen-tint-scale, 1)));
+            --zen-tile: rgba(255, 255, 255, calc(0.74 * var(--zen-tint-scale, 1)));
+            --zen-hover: rgba(228, 233, 239, calc(0.82 * var(--zen-tint-scale, 1)));
             --zen-ink: #1c1c1c;
             --zen-soft: #3d4650;
             --zen-muted: #6a7380;
@@ -6962,16 +6962,16 @@
         }
 
         :root {
-            --zen-acrylic: rgba(28, 28, 28, calc(0.95 * var(--zen-tint-scale, 1)));
-            --zen-acrylic-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0));
-            --zen-acrylic-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+            --zen-acrylic: rgba(28, 28, 28, calc(0.58 * var(--zen-tint-scale, 1)));
+            --zen-acrylic-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.02));
+            --zen-acrylic-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E");
             --zen-acrylic-blur: 28px;
             --zen-acrylic-saturate: 1.35;
         }
 
         body[data-theme="light"] {
-            --zen-acrylic: rgba(236, 240, 244, calc(0.82 * var(--zen-tint-scale, 1)));
-            --zen-acrylic-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0));
+            --zen-acrylic: rgba(236, 240, 244, calc(0.55 * var(--zen-tint-scale, 1)));
+            --zen-acrylic-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
         }
 
         #acrylic-stage {
@@ -6981,6 +6981,7 @@
             overflow: hidden;
             pointer-events: none;
             clip-path: inset(calc(100% - var(--dock-height) - var(--sheet-size)) 0 0 0 round 18px);
+            transition: clip-path var(--sheet-duration) cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
         #acrylic-blur {
