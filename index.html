@@ -6992,13 +6992,16 @@
 
         #acrylic-blur {
             position: absolute;
-            inset: 0;
+            left: 50%;
+            top: 50%;
+            width: 25%;
+            height: 25%;
             background-image: var(--acrylic-backdrop, none);
             background-position: center;
             background-repeat: no-repeat;
             background-size: 100% 100%;
-            filter: blur(36px) saturate(var(--zen-acrylic-saturate));
-            transform: scale(1.1);
+            filter: blur(9px) saturate(var(--zen-acrylic-saturate));
+            transform: translate(-50%, -50%) scale(4.4);
             transform-origin: center;
         }
 

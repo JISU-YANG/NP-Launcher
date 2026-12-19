@@ -1,3 +1,7 @@
+const ACRYLIC_CAPTURE_DIVISOR = 6;
+const ACRYLIC_MAX_EDGE = 240;
+const ACRYLIC_JPEG_QUALITY = 68;
+
 function clamp(value, min, max) {
     return Math.min(max, Math.max(min, value));
 }
@@ -32,7 +36,46 @@ function pickScreenSource(sources, displayId) {
     return matched || sources[0];
 }
 
+function backdropThumbnailSize(displayBounds, divisor = ACRYLIC_CAPTURE_DIVISOR) {
+    const scale = Math.max(1, Number(divisor) || ACRYLIC_CAPTURE_DIVISOR);
+    return {
+        width: Math.max(1, Math.round((Number(displayBounds?.width) || 1) / scale)),
+        height: Math.max(1, Math.round((Number(displayBounds?.height) || 1) / scale))
+    };
+}
+
+function fitBackdropSize(size, maxEdge = ACRYLIC_MAX_EDGE) {
+    const width = Math.max(1, Math.round(Number(size?.width) || 1));
+    const height = Math.max(1, Math.round(Number(size?.height) || 1));
+    const edge = Math.max(width, height);
+    const limit = Math.max(1, Math.round(Number(maxEdge) || ACRYLIC_MAX_EDGE));
+    if (edge <= limit) {
+        return { width, height };
+    }
+
+    const scale = limit / edge;
+    return {
+        width: Math.max(1, Math.round(width * scale)),
+        height: Math.max(1, Math.round(height * scale))
+    };
+}
+
+function jpegDataUrl(buffer) {
+    return `data:image/jpeg;base64,${Buffer.from(buffer).toString('base64')}`;
+}
+
+function sameBackdropBytes(previous, next) {
+    return Buffer.isBuffer(previous) && Buffer.isBuffer(next) && previous.equals(next);
+}
+
 module.exports = {
+    ACRYLIC_CAPTURE_DIVISOR,
+    ACRYLIC_JPEG_QUALITY,
+    ACRYLIC_MAX_EDGE,
     cropRectForWindow,
-    pickScreenSource
+    pickScreenSource,
+    backdropThumbnailSize,
+    fitBackdropSize,
+    jpegDataUrl,
+    sameBackdropBytes
 };

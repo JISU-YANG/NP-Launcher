@@ -1,6 +1,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { cropRectForWindow, pickScreenSource } = require('./desktopBackdrop');
+const {
+    cropRectForWindow,
+    pickScreenSource,
+    backdropThumbnailSize,
+    fitBackdropSize,
+    jpegDataUrl,
+    sameBackdropBytes
+} = require('./desktopBackdrop');
 
 test('maps a window on the primary display into capture pixels', () => {
     const crop = cropRectForWindow(
@@ -44,4 +51,27 @@ test('picks the screen source that matches the display id', () => {
     assert.equal(pickScreenSource(sources, 22)?.id, 'screen:2');
     assert.equal(pickScreenSource(sources, 99)?.id, 'screen:1');
     assert.equal(pickScreenSource([], 11), null);
+});
+
+test('captures the display at a blur-sized thumbnail', () => {
+    assert.deepEqual(
+        backdropThumbnailSize({ width: 1920, height: 1200 }),
+        { width: 320, height: 200 }
+    );
+});
+
+test('keeps a small crop and shrinks a crop that is still too large', () => {
+    assert.deepEqual(fitBackdropSize({ width: 197, height: 167 }), { width: 197, height: 167 });
+    assert.deepEqual(fitBackdropSize({ width: 1182, height: 999 }), { width: 240, height: 203 });
+});
+
+test('encodes jpeg bytes as a data url and detects an unchanged frame', () => {
+    const first = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
+    const second = Buffer.from(first);
+    const third = Buffer.from([0xff, 0xd8, 0x00, 0xd9]);
+
+    assert.equal(jpegDataUrl(first), 'data:image/jpeg;base64,/9j/2Q==');
+    assert.equal(sameBackdropBytes(first, second), true);
+    assert.equal(sameBackdropBytes(first, third), false);
+    assert.equal(sameBackdropBytes(null, first), false);
 });
