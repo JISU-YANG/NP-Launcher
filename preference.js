@@ -18,6 +18,7 @@ const DEFAULT_APPEARANCE_SETTINGS = Object.freeze({
     suppressShortcutDuringFullscreen: false,
     minimizeResourcesDuringFullscreen: true,
     launchAtStartup: false,
+    glassmorphismEnabled: false,
     positionOffsetX: 0,
     positionOffsetY: 0
 });
@@ -46,6 +47,7 @@ function normalizeAppearanceSettings(value = {}) {
     const suppressShortcutDuringFullscreen = value?.suppressShortcutDuringFullscreen === true;
     const minimizeResourcesDuringFullscreen = value?.minimizeResourcesDuringFullscreen !== false;
     const launchAtStartup = value?.launchAtStartup === true;
+    const glassmorphismEnabled = value?.glassmorphismEnabled === true;
     const positionOffsetX = normalizePositionOffsetValue(
         value?.positionOffsetX ?? DEFAULT_APPEARANCE_SETTINGS.positionOffsetX
     );
@@ -61,6 +63,7 @@ function normalizeAppearanceSettings(value = {}) {
         suppressShortcutDuringFullscreen,
         minimizeResourcesDuringFullscreen,
         launchAtStartup,
+        glassmorphismEnabled,
         positionOffsetX,
         positionOffsetY
     };
@@ -68,7 +71,7 @@ function normalizeAppearanceSettings(value = {}) {
 
 function applyAppearanceSettingsToDocument(settings) {
     const normalizedSettings = normalizeAppearanceSettings(settings);
-    const { launcherTransparency, themeMode, revealOnHover, grayscaleUntilHover } = normalizedSettings;
+    const { launcherTransparency, themeMode, revealOnHover, grayscaleUntilHover, glassmorphismEnabled } = normalizedSettings;
     const effectiveTransparencyRatio = (launcherTransparency / 100) * (MAX_EFFECTIVE_LAUNCHER_TRANSPARENCY / 100);
     const baseTintScale = 1 - effectiveTransparencyRatio;
     const tintScale = revealOnHover && document.documentElement.dataset.launcherHovered === 'true'
@@ -79,13 +82,22 @@ function applyAppearanceSettingsToDocument(settings) {
     const launcherShell = document.getElementById('launcher-shell');
     const editorElement = document.getElementById('editor');
 
+    const nextGlassmorphism = glassmorphismEnabled ? 'true' : 'false';
+    const shouldPreviewWindow = document.documentElement.dataset.glassmorphism !== nextGlassmorphism
+        || document.documentElement.dataset.theme !== themeMode;
     document.documentElement.dataset.theme = themeMode;
     document.documentElement.dataset.hoverRevealEnabled = revealOnHover ? 'true' : 'false';
     document.documentElement.dataset.mediaGrayscale = grayscaleUntilHover ? 'true' : 'false';
+    document.documentElement.dataset.glassmorphism = nextGlassmorphism;
     if (document.body) {
         document.body.dataset.theme = themeMode;
         document.body.dataset.hoverRevealEnabled = revealOnHover ? 'true' : 'false';
         document.body.dataset.mediaGrayscale = grayscaleUntilHover ? 'true' : 'false';
+        document.body.dataset.glassmorphism = nextGlassmorphism;
+    }
+
+    if (shouldPreviewWindow) {
+        window.zenLauncher?.previewAppearanceSettings?.(normalizedSettings);
     }
 
     rootStyle.setProperty('--zen-tint-scale', tintScaleText);
@@ -262,6 +274,7 @@ class ZenLauncherPreferences {
             && left?.suppressShortcutDuringFullscreen === right?.suppressShortcutDuringFullscreen
             && left?.minimizeResourcesDuringFullscreen === right?.minimizeResourcesDuringFullscreen
             && left?.launchAtStartup === right?.launchAtStartup
+            && left?.glassmorphismEnabled === right?.glassmorphismEnabled
             && left?.positionOffsetX === right?.positionOffsetX
             && left?.positionOffsetY === right?.positionOffsetY;
     }
@@ -272,7 +285,8 @@ class ZenLauncherPreferences {
 
         if (category === ZenLauncherPreferences.TransparencyCategory) {
             return draft.launcherTransparency !== saved.launcherTransparency
-                || draft.revealOnHover !== saved.revealOnHover;
+                || draft.revealOnHover !== saved.revealOnHover
+                || draft.glassmorphismEnabled !== saved.glassmorphismEnabled;
         }
 
         if (category === ZenLauncherPreferences.ThemeCategory) {
@@ -729,8 +743,8 @@ class ZenLauncherPreferences {
                 pointer-events:none;
                 transform:translateY(12px);
                 transition:opacity 0.24s ease, transform 0.34s cubic-bezier(0.25, 0.8, 0.2, 1), visibility 0s linear 0.34s;
-                background-color:var(--zen-acrylic, rgba(28, 28, 28, 0.58));
-                background-image:var(--zen-acrylic-sheen), var(--zen-acrylic-noise);
+                background-color:var(--zen-acrylic, #1c1c1c);
+                background-image:none;
                 background-size:auto, 140px 140px;
                 background-repeat:no-repeat, repeat;
                 border:none;
@@ -739,6 +753,9 @@ class ZenLauncherPreferences {
                 z-index:30;
                 box-sizing:border-box;
                 padding:12px 16px;
+            }
+            html[data-glassmorphism="true"] .program-browser {
+                background-image:var(--zen-acrylic-sheen), var(--zen-acrylic-noise);
             }
             .program-browser.open {
                 opacity:1;
@@ -1808,7 +1825,16 @@ class ZenLauncherPreferences {
         hoverCheckbox.type = 'checkbox';
         hoverCheckbox.checked = this.#draftAppearance.revealOnHover === true;
 
+        const glassCheckbox = document.createElement('input');
+        glassCheckbox.type = 'checkbox';
+        glassCheckbox.checked = this.#draftAppearance.glassmorphismEnabled === true;
+
         body.append(
+            this.#createSettingRow({
+                title: '글래스모피즘',
+                description: '뒤 화면을 흐리게 비춥니다. 끄면 단색 배경으로 더 가볍게 동작합니다.',
+                control: glassCheckbox
+            }),
             this.#createSettingRow({
                 title: '런처 투명도',
                 description: '0은 기본 농도, 100은 가장 투명합니다. 글자와 아이콘은 선명하게 유지됩니다.',
@@ -1828,6 +1854,7 @@ class ZenLauncherPreferences {
             range.setAttribute('aria-valuetext', transparencyText);
             value.textContent = transparencyText;
             hoverCheckbox.checked = normalizedAppearance.revealOnHover === true;
+            glassCheckbox.checked = normalizedAppearance.glassmorphismEnabled === true;
         };
 
         range.addEventListener('input', () => {
@@ -1837,6 +1864,11 @@ class ZenLauncherPreferences {
 
         hoverCheckbox.addEventListener('change', () => {
             this.#updateAppearanceDraft({ revealOnHover: hoverCheckbox.checked });
+            syncThemePanel();
+        });
+
+        glassCheckbox.addEventListener('change', () => {
+            this.#updateAppearanceDraft({ glassmorphismEnabled: glassCheckbox.checked });
             syncThemePanel();
         });
 
