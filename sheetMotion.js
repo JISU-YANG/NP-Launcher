@@ -29,14 +29,6 @@
         return Math.max(0, resolver(available));
     };
 
-    const writeSheetExtent = (height, duration) => {
-        const root = document.documentElement;
-        if (Number.isFinite(duration)) {
-            root.style.setProperty('--sheet-duration', `${duration}ms`);
-        }
-        root.style.setProperty('--sheet-size', `${Math.max(0, Math.round(Number(height) || 0))}px`);
-    };
-
     const writeFrameMetrics = (nextMetrics, { sheet = false, snap = false } = {}) => {
         if (!nextMetrics) {
             return;
@@ -46,7 +38,6 @@
         const root = document.documentElement;
         root.style.setProperty('--layout-scale', String(nextMetrics.scale || 1));
         root.style.setProperty('--dock-height', `${nextMetrics.dockHeight || 420}px`);
-        root.style.setProperty('--window-height', `${(nextMetrics.dockHeight || 420) + (nextMetrics.availableAbove || 0)}px`);
         if (!sheet) {
             return;
         }
@@ -143,14 +134,11 @@
         editor.dataset.fit = fit;
         editor.dataset.motion = motion;
         editor.style.setProperty('--sheet-duration', `${duration}ms`);
-        document.documentElement.style.setProperty('--sheet-duration', `${duration}ms`);
         editor.classList.remove('closing');
         syncBody(editor);
 
         if (motion === 'exchange') {
             editor.classList.add('open', 'open-ready');
-            editor.style.setProperty('--sheet-size', `${nextHeight}px`);
-            writeSheetExtent(nextHeight, duration);
             playExchange(editor);
             syncBody(editor);
             return true;
@@ -175,7 +163,6 @@
 
         editor.classList.add('open');
         editor.style.setProperty('--sheet-size', `${nextHeight}px`);
-        writeSheetExtent(nextHeight, duration);
         syncBody(editor);
         await waitTransition(editor, duration);
         if (token !== frameToken || !editor.classList.contains('open') || editor.classList.contains('closing')) {
@@ -204,7 +191,6 @@
         const duration = reducedMotion() ? 0 : MOTION_MS.conceal;
         editor.dataset.motion = 'conceal';
         editor.style.setProperty('--sheet-duration', `${duration}ms`);
-        document.documentElement.style.setProperty('--sheet-duration', `${duration}ms`);
         editor.classList.remove('open-ready', 'is-exchange');
         syncBody(editor);
         await wait(reducedMotion() ? 0 : MOTION_MS.contentFade);
@@ -215,7 +201,6 @@
         editor.classList.add('closing');
         editor.classList.remove('open');
         editor.style.setProperty('--sheet-size', '0px');
-        writeSheetExtent(0, duration);
         syncBody(editor);
         await waitTransition(editor, duration);
         if (token !== frameToken) {

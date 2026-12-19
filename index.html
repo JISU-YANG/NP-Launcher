@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="ko" data-media-grayscale="true" data-glassmorphism="false">
+<html lang="ko" data-media-grayscale="true">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,7 +12,6 @@
             padding: 0;
             width: 100%;
             height: 100%;
-            background: transparent;
             --launcher-shell-alpha: 1;
             --launcher-top-strip-alpha: 1;
             --editor-head-alpha: 1;
@@ -25,7 +24,6 @@
             --launcher-overlay-alpha: 0.2;
             --launcher-surface-opacity: 1;
             --editor-surface-opacity: 1;
-            --zen-tint-scale: 1;
             font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
             font-size: 14px;
             font-weight: 700;
@@ -53,8 +51,7 @@
 
         #container {
             position: fixed;
-            top: calc(var(--window-height, 100vh) - var(--dock-height, 420px));
-            bottom: auto;
+            bottom: 0;
             width: 100%;
             height: 400px;
             z-index: 18;
@@ -5126,7 +5123,6 @@
             --focus-ring: rgba(220, 220, 220, 0.85);
             --hairline: rgba(255, 255, 255, 0.12);
             --dock-height: 420px;
-            --window-height: 100vh;
             --folder-column: clamp(180px, 22vw, 280px);
             --layout-scale: 1;
             --sheet-size: 0px;
@@ -5574,12 +5570,9 @@
         }
 
         #editor {
-            top: calc(var(--window-height, 100vh) - var(--dock-height) - var(--sheet-size));
-            bottom: auto;
+            bottom: var(--dock-height);
             height: var(--sheet-size);
-            transition:
-                top var(--sheet-duration) cubic-bezier(0.2, 0.8, 0.2, 1),
-                height var(--sheet-duration) cubic-bezier(0.2, 0.8, 0.2, 1);
+            transition: height var(--sheet-duration) cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
         #editor[data-panel="settings"] {
@@ -5589,7 +5582,11 @@
         #editor::before,
         #editor.open::before,
         #editor.closing::before {
-            content: none;
+            top: 0;
+            height: 1px;
+            animation: none;
+            background: var(--hairline);
+            opacity: 1;
         }
 
         #editor-s-surface {
@@ -6365,7 +6362,6 @@
             border: none;
             border-radius: 10px;
             background: var(--zen-tile);
-            box-shadow: none;
         }
 
         #icon-area > .icon-entry:hover > a,
@@ -6616,11 +6612,6 @@
             background-image: none;
             box-shadow: none;
             transition: background-color 0.18s ease, border-color 0.18s ease;
-        }
-
-        #folder-area > button.zen-slot-add,
-        body[data-theme="light"] #folder-area > button.zen-slot-add {
-            background: var(--zen-tile);
         }
 
         #gallery-area > button.zen-slot-add {
@@ -6968,118 +6959,6 @@
             filter: none;
         }
 
-        :root {
-            --zen-acrylic: #1c1c1c;
-        }
-
-        body[data-theme="light"] {
-            --zen-acrylic: #e7ebf0;
-        }
-
-        html[data-glassmorphism="true"] {
-            --zen-acrylic: rgba(28, 28, 28, calc(0.58 * var(--zen-tint-scale, 1)));
-            --zen-plate: #242424;
-            --zen-tile: #2e2e2e;
-            --zen-hover: #3a3a3a;
-        }
-
-        html[data-glassmorphism="true"] body[data-theme="light"] {
-            --zen-acrylic: rgba(236, 240, 244, calc(0.55 * var(--zen-tint-scale, 1)));
-            --zen-plate: #f3f6f9;
-            --zen-tile: #ffffff;
-            --zen-hover: #e2e8ef;
-        }
-
-        html[data-glassmorphism="true"][data-os-material="fallback"] {
-            --zen-acrylic: rgba(28, 28, 28, calc(0.92 * var(--zen-tint-scale, 1)));
-        }
-
-        html[data-glassmorphism="true"][data-os-material="fallback"] body[data-theme="light"] {
-            --zen-acrylic: rgba(236, 240, 244, calc(0.92 * var(--zen-tint-scale, 1)));
-        }
-
-        #launcher-shell,
-        body[data-theme="light"] #launcher-shell {
-            opacity: 1;
-        }
-
-        #launcher-shell,
-        body[data-theme="light"] #launcher-shell,
-        #editor-s-surface,
-        body[data-theme="light"] #editor-s-surface {
-            background-color: var(--zen-acrylic);
-            background-image: none;
-            box-shadow: inset 0 0 0 1px var(--hairline, rgba(255, 255, 255, 0.12));
-        }
-
-        #editor[data-panel="settings"] #editor-s-surface,
-        body[data-theme="light"] #editor[data-panel="settings"] #editor-s-surface,
-        #slot-editor,
-        .program-browser {
-            background-color: var(--zen-shell, #1c1c1c);
-            background-image: none;
-            box-shadow: inset 0 0 0 1px var(--hairline, rgba(255, 255, 255, 0.12));
-        }
-
-        #right-box,
-        #gallery-area > .gallery-entry:not(.zen-slot-add),
-        #gallery-area > button.zen-slot-add,
-        .setting-item-card,
-        .setting-add-card,
-        .program-picker-card,
-        .program-browser-item {
-            background: var(--zen-plate);
-            background-image: none;
-        }
-
-        #icon-area > .icon-entry > a,
-        #icon-area > .icon-entry > .launcher,
-        #icon-area > button.icon-entry,
-        #search-area,
-        #folder-area .list-item,
-        #folder-area .zen-slot-add,
-        #folder-area > button.zen-slot-add,
-        body[data-theme="light"] #folder-area > button.zen-slot-add,
-        #footer-power,
-        #footer-settings,
-        #launcher-brand,
-        #footer-folder > .zen-icon-button,
-        #weather-bar,
-        .gallery-name,
-        #gallery-area > .gallery-entry > a,
-        #gallery-area > .gallery-entry > .launcher {
-            background: var(--zen-tile);
-            box-shadow: none;
-        }
-
-        #icon-area > .icon-entry:hover > a,
-        #icon-area > .icon-entry:hover > .launcher,
-        #icon-area > button.icon-entry:hover,
-        #folder-area .list-item:hover,
-        #folder-area .zen-slot-add:hover,
-        #footer .zen-icon-button:hover,
-        #footer-folder .zen-icon-button:hover,
-        #launcher-brand:hover,
-        .setting-item-card:hover,
-        .setting-add-card:hover,
-        .program-browser-item:hover,
-        .weather-hover-card {
-            background: var(--zen-hover);
-            transform: none;
-            box-shadow: none;
-        }
-
-        #editor {
-            overflow: hidden;
-        }
-
-        #editor-s-surface,
-        body[data-theme="light"] #editor-s-surface,
-        #editor[data-panel="settings"] #editor-s-surface,
-        body[data-theme="light"] #editor[data-panel="settings"] #editor-s-surface {
-            border-radius: 18px 18px 0 0;
-        }
-
     </style>
 </head>
 <body>
@@ -7311,9 +7190,6 @@
         </div>
     </div>
     <script src="./zenDialog.js"></script>
-    <script>
-        document.documentElement.dataset.osMaterial = window.zenLauncher?.osMaterial === 'os' ? 'os' : 'fallback';
-    </script>
     <script src="./sheetMotion.js"></script>
     <script src="./src/main/domain/launcher/launcherSlots.js"></script>
     <script src="./src/main/domain/launcher/recommendedGalleries.js"></script>

@@ -5,7 +5,6 @@ const {
     sheetHeightForFit,
     boundsForSheet,
     shapeForSheet,
-    shapesForSheet,
     PANEL_SHEET_HEIGHT
 } = require('./launcherFrame');
 const { resolveInitialIcons, DEFAULT_ICONS, listDefaultIcons, findDefaultIcon } = require('./defaultIcons');
@@ -57,14 +56,6 @@ test('keeps the window bounds still while the sheet only changes shape', () => {
     assert.equal(shape.height, frame.dockHeight + 300);
     assert.equal(shape.y + shape.height, closed.height);
     assert.equal(shapeForSheet(frame, 5000).height, closed.height);
-
-    const rounded = shapesForSheet(frame, 0);
-    const dock = shapeForSheet(frame, 0);
-    assert.ok(rounded.length > 1);
-    assert.equal(Math.min(...rounded.map((rect) => rect.y)), dock.y);
-    assert.equal(Math.max(...rounded.map((rect) => rect.y + rect.height)), dock.y + dock.height);
-    assert.equal(Math.min(...rounded.map((rect) => rect.x)), dock.x);
-    assert.equal(Math.max(...rounded.map((rect) => rect.x + rect.width)), dock.x + dock.width);
 });
 
 test('sizes peek, panel, and workspace from the space above the dock', () => {
