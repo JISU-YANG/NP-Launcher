@@ -1,16 +1,14 @@
 function resolveWindowBackdrop({
     platform = process.platform,
-    glassmorphismEnabled = false,
-    themeMode = 'dark'
+    glassmorphismEnabled = false
 } = {}) {
     const glass = glassmorphismEnabled === true;
-    const light = themeMode === 'light';
-    const solidColor = light ? '#e7ebf0' : '#1c1c1c';
-    const usesOsMaterial = glass && (platform === 'win32' || platform === 'darwin');
 
     return {
-        transparent: platform !== 'win32' && platform !== 'darwin',
-        backgroundColor: usesOsMaterial ? '#00000000' : solidColor,
+        // Windows acrylic and the shaped region above the dock both need a transparent window.
+        // An opaque fill paints the unused tall area as a solid rectangle, and acrylic does not apply.
+        transparent: true,
+        backgroundColor: '#00000000',
         backgroundMaterial: platform === 'win32' ? (glass ? 'acrylic' : 'none') : undefined,
         vibrancy: platform === 'darwin' && glass ? 'under-window' : null,
         visualEffectState: platform === 'darwin' && glass ? 'active' : undefined,

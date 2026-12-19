@@ -140,8 +140,7 @@ function currentWindowBackdrop() {
     const appearance = currentAppearanceSettings();
     return resolveWindowBackdrop({
         platform: process.platform,
-        glassmorphismEnabled: appearance.glassmorphismEnabled,
-        themeMode: appearance.themeMode
+        glassmorphismEnabled: appearance.glassmorphismEnabled
     });
 }
 
@@ -994,7 +993,7 @@ function createWindow() {
         width: initialLayout.bounds.width,
         height: initialLayout.bounds.height,
         frame: false,
-        // Windows acrylic uses the OS compositor, which needs an opaque window surface.
+        // Keep the tall window transparent so the shaped dock stays visible and Windows acrylic can paint.
         transparent: initialBackdrop.transparent,
         backgroundColor: initialBackdrop.backgroundColor,
         backgroundMaterial: initialBackdrop.backgroundMaterial,
