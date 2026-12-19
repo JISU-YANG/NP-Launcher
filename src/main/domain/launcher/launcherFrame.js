@@ -79,75 +79,27 @@ function sheetHeightForFit(fit, availableAbove) {
     return Math.min(available, PANEL_SHEET_HEIGHT);
 }
 
-function visibleSheetExtra(frame, sheetHeight) {
-    return Math.max(0, Math.min(Math.round(Number(sheetHeight) || 0), frame.availableAbove));
-}
-
-function boundsForSheet(frame, sheetHeight = 0, fitToVisible = false) {
-    // Glass mode fits the window to the visible dock and sheet.
-    // A tall reserved window would leave unused space above the sheet.
-    const extra = fitToVisible === true
-        ? visibleSheetExtra(frame, sheetHeight)
-        : frame.availableAbove;
-    const height = frame.dockHeight + extra;
+function boundsForSheet(frame) {
+    const height = frame.dockHeight + frame.availableAbove;
 
     return {
         x: frame.x,
-        y: frame.dockBottom - height,
+        y: frame.y - frame.availableAbove,
         width: frame.width,
         height
     };
 }
 
-function shapeForSheet(frame, sheetHeight, windowHeight = null) {
-    const extra = visibleSheetExtra(frame, sheetHeight);
-    const height = frame.dockHeight + extra;
-    const parsedWindowHeight = Number(windowHeight);
-    const resolvedWindowHeight = windowHeight != null && Number.isFinite(parsedWindowHeight)
-        ? Math.max(height, Math.round(parsedWindowHeight))
-        : frame.dockHeight + frame.availableAbove;
+function shapeForSheet(frame, sheetHeight) {
+    const extra = Math.max(0, Math.min(Math.round(Number(sheetHeight) || 0), frame.availableAbove));
+    const windowHeight = frame.dockHeight + frame.availableAbove;
 
     return {
         x: 0,
-        y: Math.max(0, resolvedWindowHeight - height),
+        y: Math.max(0, windowHeight - frame.dockHeight - extra),
         width: frame.width,
-        height
+        height: frame.dockHeight + extra
     };
-}
-
-const SHELL_RADIUS = 18;
-
-function roundedRectsForShape(rect, radius = SHELL_RADIUS) {
-    const x = Math.round(Number(rect?.x) || 0);
-    const y = Math.round(Number(rect?.y) || 0);
-    const width = Math.max(1, Math.round(Number(rect?.width) || 1));
-    const height = Math.max(1, Math.round(Number(rect?.height) || 1));
-    const corner = Math.max(0, Math.min(Math.round(Number(radius) || 0), Math.floor(width / 2), Math.floor(height / 2)));
-
-    if (corner <= 0) {
-        return [{ x, y, width, height }];
-    }
-
-    const rects = [{
-        x,
-        y: y + corner,
-        width,
-        height: Math.max(1, height - (corner * 2))
-    }];
-
-    for (let i = 0; i < corner; i += 1) {
-        const dy = corner - i - 0.5;
-        const inset = Math.round(corner - Math.sqrt(Math.max(0, (corner * corner) - (dy * dy))));
-        const rowWidth = Math.max(1, width - (inset * 2));
-        rects.push({ x: x + inset, y: y + i, width: rowWidth, height: 1 });
-        rects.push({ x: x + inset, y: y + height - 1 - i, width: rowWidth, height: 1 });
-    }
-
-    return rects;
-}
-
-function shapesForSheet(frame, sheetHeight, windowHeight = null) {
-    return roundedRectsForShape(shapeForSheet(frame, sheetHeight, windowHeight));
 }
 
 function normalizeSheetFit(fit) {
@@ -164,7 +116,5 @@ module.exports = {
     sheetHeightForFit,
     boundsForSheet,
     shapeForSheet,
-    roundedRectsForShape,
-    shapesForSheet,
     normalizeSheetFit
 };

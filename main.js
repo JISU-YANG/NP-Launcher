@@ -15,7 +15,7 @@ const {
     computeLauncherFrame,
     sheetHeightForFit,
     boundsForSheet,
-    shapesForSheet,
+    shapeForSheet,
     normalizeSheetFit,
     normalizePositionOffset
 } = require('./src/main/domain/launcher/launcherFrame');
@@ -29,7 +29,6 @@ const {
     shouldReduceResourcesDuringFullscreen
 } = require('./src/main/infrastructure/windows/foregroundFullscreen');
 const { readMasterMute } = require('./src/main/infrastructure/windows/masterMute');
-const { resolveWindowBackdrop } = require('./src/main/infrastructure/windows/windowBackdrop');
 const { expandEnvPath, isShellFolderLink } = require('./src/main/domain/launcher/recommendedFolders');
 const { splitExecutableCommand } = require('./src/main/domain/launcher/executableCommand');
 
@@ -49,7 +48,6 @@ const DEFAULT_APPEARANCE_SETTINGS = Object.freeze({
     suppressShortcutDuringFullscreen: false,
     minimizeResourcesDuringFullscreen: true,
     launchAtStartup: false,
-    glassmorphismEnabled: false,
     positionOffsetX: 0,
     positionOffsetY: 0
 });
@@ -82,7 +80,6 @@ let searchShortcutInFlight = false;
 let searchShortcutHold = false;
 let lastOtherAppFullscreen = false;
 let resourceSaverActive = false;
-let appearancePreview = null;
 let appTray = null;
 let autoUpdaterController = null;
 const reverseGeocodeCache = new Map();
@@ -100,7 +97,6 @@ function normalizeAppearanceSettings(value = {}) {
     const suppressShortcutDuringFullscreen = value?.suppressShortcutDuringFullscreen === true;
     const minimizeResourcesDuringFullscreen = value?.minimizeResourcesDuringFullscreen !== false;
     const launchAtStartup = value?.launchAtStartup === true;
-    const glassmorphismEnabled = value?.glassmorphismEnabled === true;
     const positionOffset = normalizePositionOffset(value);
 
     return {
@@ -111,7 +107,6 @@ function normalizeAppearanceSettings(value = {}) {
         suppressShortcutDuringFullscreen,
         minimizeResourcesDuringFullscreen,
         launchAtStartup,
-        glassmorphismEnabled,
         positionOffsetX: positionOffset.x,
         positionOffsetY: positionOffset.y
     };
@@ -132,42 +127,21 @@ function loadAppearanceSettings() {
     return normalizeAppearanceSettings(store.get(APPEARANCE_SETTINGS_KEY));
 }
 
-function currentAppearanceSettings() {
-    return appearancePreview || loadAppearanceSettings();
-}
-
-function currentWindowBackdrop() {
-    return resolveWindowBackdrop({
-        platform: process.platform
-    });
-}
-
 function saveAppearanceSettings(value) {
     const normalizedSettings = normalizeAppearanceSettings(value);
     store.set(APPEARANCE_SETTINGS_KEY, normalizedSettings);
-    appearancePreview = null;
     syncFullscreenMode(normalizedSettings);
     applyLaunchAtStartup(normalizedSettings.launchAtStartup);
     publishLauncherLayout();
-    refreshAcrylicMaterial();
     return normalizedSettings;
-}
-
-function previewAppearanceSettings(value) {
-    appearancePreview = normalizeAppearanceSettings(value);
-    publishLauncherLayout();
-    refreshAcrylicMaterial();
-    return appearancePreview;
 }
 
 function clearAppearanceSettings() {
     store.delete(APPEARANCE_SETTINGS_KEY);
-    appearancePreview = null;
     const settings = loadAppearanceSettings();
     syncFullscreenMode(settings);
     applyLaunchAtStartup(settings.launchAtStartup);
     publishLauncherLayout();
-    refreshAcrylicMaterial();
     return settings;
 }
 
@@ -184,7 +158,6 @@ function showMainWindow() {
 
     mainWindow.show();
     mainWindow.focus();
-    refreshAcrylicMaterial(mainWindow);
     return true;
 }
 
@@ -870,21 +843,15 @@ function readLauncherLayout() {
     const sheetHeight = activeSheetFit === 'closed'
         ? 0
         : sheetHeightForFit(activeSheetFit, frame.availableAbove);
-    const bounds = boundsForSheet(
-        frame,
-        sheetHeight,
-        currentAppearanceSettings().glassmorphismEnabled === true
-    );
 
     return {
         frame,
         sheetHeight,
-        bounds,
+        bounds: boundsForSheet(frame, sheetHeight),
         metrics: {
             width: frame.width,
             dockHeight: frame.dockHeight,
             availableAbove: frame.availableAbove,
-            windowHeight: bounds.height,
             scale: frame.scale,
             sheetHeight,
             fit: activeSheetFit,
@@ -902,64 +869,13 @@ function readLauncherLayout() {
     };
 }
 
-function applyAcrylicMaterial(win = mainWindow) {
-    if (!win || win.isDestroyed()) {
-        return;
-    }
-
-    const backdrop = currentWindowBackdrop();
-
-    try {
-        win.setBackgroundColor(backdrop.backgroundColor);
-    } catch (error) {
-        console.warn('Window background failed:', error?.message || error);
-    }
-
-    if (process.platform === 'win32' && typeof win.setBackgroundMaterial === 'function') {
-        try {
-            win.setBackgroundMaterial(backdrop.backgroundMaterial);
-        } catch (error) {
-            console.warn('Acrylic material failed:', error?.message || error);
-        }
-    }
-
-    if (process.platform === 'darwin' && typeof win.setVibrancy === 'function') {
-        try {
-            win.setVibrancy(backdrop.vibrancy);
-        } catch (error) {
-            console.warn('Vibrancy failed:', error?.message || error);
-        }
-    }
-}
-
-function refreshAcrylicMaterial(win = mainWindow) {
-    if (!win || win.isDestroyed()) {
-        return;
-    }
-
-    applyAcrylicMaterial(win);
-
-    if (currentWindowBackdrop().nudgeAcrylic) {
-        // Electron 29 frameless acrylic often needs a bounds nudge before DWM paints the blur.
-        const bounds = win.getBounds();
-        win.setBounds({ ...bounds, height: bounds.height + 1 }, false);
-        win.setBounds(bounds, false);
-        applyAcrylicMaterial(win);
-    }
-
-    // Bounds and material updates can clear the shaped region on Windows.
-    if (win === mainWindow) {
-        applyLauncherLayout();
-    }
-}
-
 function applyWindowShape(layout) {
     if (!mainWindow || mainWindow.isDestroyed() || typeof mainWindow.setShape !== 'function') {
         return;
     }
 
     try {
-        mainWindow.setShape(shapesForSheet(layout.frame, layout.sheetHeight, layout.bounds.height));
+        mainWindow.setShape([shapeForSheet(layout.frame, layout.sheetHeight)]);
     } catch (error) {
         console.warn('Window shape update failed:', error?.message || error);
     }
@@ -996,20 +912,13 @@ function publishLauncherLayout() {
 
 function createWindow() {
     const initialLayout = readLauncherLayout();
-    const initialBackdrop = currentWindowBackdrop();
     const win = new BrowserWindow({
         width: initialLayout.bounds.width,
         height: initialLayout.bounds.height,
         frame: false,
-        // Keep the window transparent so the shaped dock stays visible outside the rounded shell.
-        transparent: initialBackdrop.transparent,
-        backgroundColor: initialBackdrop.backgroundColor,
-        backgroundMaterial: initialBackdrop.backgroundMaterial,
-        vibrancy: initialBackdrop.vibrancy || undefined,
-        visualEffectState: initialBackdrop.visualEffectState,
+        transparent: true,
         thickFrame: false,
         resizable: false,
-        show: false,
         skipTaskbar: true,
         icon: APP_ICON_PATH,
         x: initialLayout.bounds.x,
@@ -1053,15 +962,11 @@ function createWindow() {
 
     win.removeMenu();
     mainWindow = win;
-    applyAcrylicMaterial(win);
     const refreshShortcutOnFocusChange = () => {
         refreshFullscreenMode();
     };
     win.on('focus', refreshShortcutOnFocusChange);
     win.on('blur', refreshShortcutOnFocusChange);
-    win.on('show', () => {
-        refreshAcrylicMaterial(win);
-    });
     applyLauncherLayout();
     win.loadFile('index.html');
     win.webContents.on('did-finish-load', () => {
@@ -1070,10 +975,6 @@ function createWindow() {
         }
 
         win.webContents.send('zen-launcher:resource-saver', resourceSaverActive);
-        refreshAcrylicMaterial(win);
-        if (!win.isVisible()) {
-            win.show();
-        }
     });
 
     win.on('closed', () => {
@@ -1151,7 +1052,6 @@ app.whenReady().then(() => {
     setupDevReload();
     screen.on('display-metrics-changed', () => {
         publishLauncherLayout();
-        refreshAcrylicMaterial(mainWindow);
     });
     autoUpdaterController = setupGitHubAutoUpdater({
         getWindow: () => mainWindow,
@@ -1309,10 +1209,6 @@ ipcMain.handle('zen-launcher:save-category-data', async (_event, category, items
 
 ipcMain.handle('zen-launcher:save-appearance-settings', async (_event, settings) => {
     return saveAppearanceSettings(settings);
-});
-
-ipcMain.handle('zen-launcher:preview-appearance-settings', async (_event, settings) => {
-    return previewAppearanceSettings(settings);
 });
 
 ipcMain.handle('zen-launcher:clear-data', async () => {

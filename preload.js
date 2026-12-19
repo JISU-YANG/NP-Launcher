@@ -84,9 +84,6 @@ contextBridge.exposeInMainWorld('zenLauncher', {
     saveAppearanceSettings(settings) {
         return ipcRenderer.invoke('zen-launcher:save-appearance-settings', settings);
     },
-    previewAppearanceSettings(settings) {
-        return ipcRenderer.invoke('zen-launcher:preview-appearance-settings', settings);
-    },
     exportSettings() {
         return ipcRenderer.invoke('zen-launcher:export-settings');
     },
@@ -139,6 +136,5 @@ contextBridge.exposeInMainWorld('zenLauncher', {
         return () => {
             ipcRenderer.removeListener('zen-launcher:layout-metrics', listener);
         };
-    },
-    osMaterial: 'fallback'
+    }
 });

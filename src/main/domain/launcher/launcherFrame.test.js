@@ -5,7 +5,6 @@ const {
     sheetHeightForFit,
     boundsForSheet,
     shapeForSheet,
-    shapesForSheet,
     PANEL_SHEET_HEIGHT
 } = require('./launcherFrame');
 const { resolveInitialIcons, DEFAULT_ICONS, listDefaultIcons, findDefaultIcon } = require('./defaultIcons');
@@ -57,32 +56,6 @@ test('keeps the window bounds still while the sheet only changes shape', () => {
     assert.equal(shape.height, frame.dockHeight + 300);
     assert.equal(shape.y + shape.height, closed.height);
     assert.equal(shapeForSheet(frame, 5000).height, closed.height);
-
-    const rounded = shapesForSheet(frame, 0);
-    const dock = shapeForSheet(frame, 0);
-    assert.ok(rounded.length > 1);
-    assert.equal(Math.min(...rounded.map((rect) => rect.y)), dock.y);
-    assert.equal(Math.max(...rounded.map((rect) => rect.y + rect.height)), dock.y + dock.height);
-    assert.equal(Math.min(...rounded.map((rect) => rect.x)), dock.x);
-    assert.equal(Math.max(...rounded.map((rect) => rect.x + rect.width)), dock.x + dock.width);
-});
-
-test('fits glass window bounds to the dock and open sheet', () => {
-    const frame = computeLauncherFrame({ x: 10, y: 0, width: 1920, height: 1080 });
-    const closed = boundsForSheet(frame, 0, true);
-    const open = boundsForSheet(frame, 300, true);
-
-    assert.equal(closed.height, frame.dockHeight);
-    assert.equal(closed.y, frame.y);
-    assert.equal(closed.y + closed.height, frame.dockBottom);
-    assert.equal(open.height, frame.dockHeight + 300);
-    assert.equal(open.y, frame.dockBottom - open.height);
-    assert.equal(open.y + open.height, frame.dockBottom);
-
-    const shape = shapeForSheet(frame, 300, open.height);
-    assert.equal(shape.y, 0);
-    assert.equal(shape.height, open.height);
-    assert.equal(shapeForSheet(frame, 0, closed.height).height, closed.height);
 });
 
 test('sizes peek, panel, and workspace from the space above the dock', () => {
