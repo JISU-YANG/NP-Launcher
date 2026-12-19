@@ -1827,7 +1827,7 @@ class ZenLauncherPreferences {
         body.append(
             this.#createSettingRow({
                 title: '글래스모피즘',
-                description: '뒤 화면을 흐리게 비춥니다. 끄면 단색 배경으로 더 가볍게 동작합니다.',
+                description: '셸 뒤로 바탕화면이 비칩니다. 끄면 단색 배경으로 더 가볍게 동작합니다.',
                 control: glassCheckbox
             }),
             this.#createSettingRow({

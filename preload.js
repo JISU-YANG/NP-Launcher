@@ -140,5 +140,5 @@ contextBridge.exposeInMainWorld('zenLauncher', {
             ipcRenderer.removeListener('zen-launcher:layout-metrics', listener);
         };
     },
-    osMaterial: process.platform === 'win32' || process.platform === 'darwin' ? 'os' : 'fallback'
+    osMaterial: 'fallback'
 });

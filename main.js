@@ -137,10 +137,8 @@ function currentAppearanceSettings() {
 }
 
 function currentWindowBackdrop() {
-    const appearance = currentAppearanceSettings();
     return resolveWindowBackdrop({
-        platform: process.platform,
-        glassmorphismEnabled: appearance.glassmorphismEnabled
+        platform: process.platform
     });
 }
 
@@ -1003,7 +1001,7 @@ function createWindow() {
         width: initialLayout.bounds.width,
         height: initialLayout.bounds.height,
         frame: false,
-        // Keep the tall window transparent so the shaped dock stays visible and Windows acrylic can paint.
+        // Keep the window transparent so the shaped dock stays visible outside the rounded shell.
         transparent: initialBackdrop.transparent,
         backgroundColor: initialBackdrop.backgroundColor,
         backgroundMaterial: initialBackdrop.backgroundMaterial,

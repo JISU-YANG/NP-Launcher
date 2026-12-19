@@ -84,8 +84,8 @@ function visibleSheetExtra(frame, sheetHeight) {
 }
 
 function boundsForSheet(frame, sheetHeight = 0, fitToVisible = false) {
-    // Windows acrylic and macOS vibrancy paint the whole window rectangle.
-    // A tall reserved window would blur the desktop above the dock and sheet.
+    // Glass mode fits the window to the visible dock and sheet.
+    // A tall reserved window would leave unused space above the sheet.
     const extra = fitToVisible === true
         ? visibleSheetExtra(frame, sheetHeight)
         : frame.availableAbove;

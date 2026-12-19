@@ -6207,6 +6207,15 @@
             background-image: none;
             background-color: var(--zen-shell);
             border-radius: 18px;
+            border: none;
+            box-shadow: none;
+        }
+
+        body:has(#editor.open) #launcher-shell,
+        body:has(#editor.closing) #launcher-shell,
+        body[data-theme="light"]:has(#editor.open) #launcher-shell,
+        body[data-theme="light"]:has(#editor.closing) #launcher-shell {
+            border-radius: 0 0 18px 18px;
         }
 
         #left-box {
@@ -7009,7 +7018,8 @@
         body[data-theme="light"] #editor-s-surface {
             background-color: var(--zen-acrylic);
             background-image: none;
-            box-shadow: inset 0 0 0 1px var(--hairline, rgba(255, 255, 255, 0.12));
+            border: none;
+            box-shadow: none;
         }
 
         #editor[data-panel="settings"] #editor-s-surface,
@@ -7018,7 +7028,8 @@
         .program-browser {
             background-color: var(--zen-shell, #1c1c1c);
             background-image: none;
-            box-shadow: inset 0 0 0 1px var(--hairline, rgba(255, 255, 255, 0.12));
+            border: none;
+            box-shadow: none;
         }
 
         #right-box,
