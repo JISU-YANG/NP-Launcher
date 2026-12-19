@@ -1,7 +1,7 @@
 {
   "name": "zen-launcher",
   "productName": "ZEN Launcher",
-  "version": "2.3.12",
+  "version": "2.3.13",
   "releaseDate": "2026-12-19",
   "description": "![](./doc/thumbnail-01.png)",
   "main": "main.js",
@@ -40,8 +40,8 @@
       "releaseType": "release"
     },
     "releaseInfo": {
-      "releaseName": "v2.3.12",
-      "releaseNotes": "라이트 아이콘 칸 위쪽의 흰 하이라이트를 뺐습니다.\n\n다크 배경의 노이즈를 낮춰 면이 덜 거칠게 보이게 했습니다.\n\n다크 테마의 검색 칸과 폴더 행을 배경보다 진하게 맞춰 글자가 더 잘 보이게 했습니다."
+      "releaseName": "v2.3.13",
+      "releaseNotes": "글래스모피즘을 설정의 투명도 옵션으로 옮기고, 기본 배경은 단색으로 두었습니다.\n\n글래스 배경의 광택과 노이즈를 빼고, 안쪽 면은 셸과 같은 톤의 단색으로 맞췄습니다.\n\n설정 시트는 글래스모피즘이 켜져도 단색을 유지하고, 위쪽 테두리가 창의 둥근 모서리를 따라갑니다."
     },
     "win": {
       "icon": "src/app/ZEN-Launcher.png",
