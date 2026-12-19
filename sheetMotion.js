@@ -46,7 +46,10 @@
         const root = document.documentElement;
         root.style.setProperty('--layout-scale', String(nextMetrics.scale || 1));
         root.style.setProperty('--dock-height', `${nextMetrics.dockHeight || 420}px`);
-        root.style.setProperty('--window-height', `${(nextMetrics.dockHeight || 420) + (nextMetrics.availableAbove || 0)}px`);
+        const windowHeight = Number.isFinite(nextMetrics.windowHeight)
+            ? nextMetrics.windowHeight
+            : (nextMetrics.dockHeight || 420) + (nextMetrics.availableAbove || 0);
+        root.style.setProperty('--window-height', `${windowHeight}px`);
         if (!sheet) {
             return;
         }

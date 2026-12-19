@@ -79,26 +79,39 @@ function sheetHeightForFit(fit, availableAbove) {
     return Math.min(available, PANEL_SHEET_HEIGHT);
 }
 
-function boundsForSheet(frame) {
-    const height = frame.dockHeight + frame.availableAbove;
+function visibleSheetExtra(frame, sheetHeight) {
+    return Math.max(0, Math.min(Math.round(Number(sheetHeight) || 0), frame.availableAbove));
+}
+
+function boundsForSheet(frame, sheetHeight = 0, fitToVisible = false) {
+    // Windows acrylic and macOS vibrancy paint the whole window rectangle.
+    // A tall reserved window would blur the desktop above the dock and sheet.
+    const extra = fitToVisible === true
+        ? visibleSheetExtra(frame, sheetHeight)
+        : frame.availableAbove;
+    const height = frame.dockHeight + extra;
 
     return {
         x: frame.x,
-        y: frame.y - frame.availableAbove,
+        y: frame.dockBottom - height,
         width: frame.width,
         height
     };
 }
 
-function shapeForSheet(frame, sheetHeight) {
-    const extra = Math.max(0, Math.min(Math.round(Number(sheetHeight) || 0), frame.availableAbove));
-    const windowHeight = frame.dockHeight + frame.availableAbove;
+function shapeForSheet(frame, sheetHeight, windowHeight = null) {
+    const extra = visibleSheetExtra(frame, sheetHeight);
+    const height = frame.dockHeight + extra;
+    const parsedWindowHeight = Number(windowHeight);
+    const resolvedWindowHeight = windowHeight != null && Number.isFinite(parsedWindowHeight)
+        ? Math.max(height, Math.round(parsedWindowHeight))
+        : frame.dockHeight + frame.availableAbove;
 
     return {
         x: 0,
-        y: Math.max(0, windowHeight - frame.dockHeight - extra),
+        y: Math.max(0, resolvedWindowHeight - height),
         width: frame.width,
-        height: frame.dockHeight + extra
+        height
     };
 }
 
@@ -133,8 +146,8 @@ function roundedRectsForShape(rect, radius = SHELL_RADIUS) {
     return rects;
 }
 
-function shapesForSheet(frame, sheetHeight) {
-    return roundedRectsForShape(shapeForSheet(frame, sheetHeight));
+function shapesForSheet(frame, sheetHeight, windowHeight = null) {
+    return roundedRectsForShape(shapeForSheet(frame, sheetHeight, windowHeight));
 }
 
 function normalizeSheetFit(fit) {

@@ -157,6 +157,7 @@ function saveAppearanceSettings(value) {
 
 function previewAppearanceSettings(value) {
     appearancePreview = normalizeAppearanceSettings(value);
+    publishLauncherLayout();
     refreshAcrylicMaterial();
     return appearancePreview;
 }
@@ -871,15 +872,21 @@ function readLauncherLayout() {
     const sheetHeight = activeSheetFit === 'closed'
         ? 0
         : sheetHeightForFit(activeSheetFit, frame.availableAbove);
+    const bounds = boundsForSheet(
+        frame,
+        sheetHeight,
+        currentAppearanceSettings().glassmorphismEnabled === true
+    );
 
     return {
         frame,
         sheetHeight,
-        bounds: boundsForSheet(frame, sheetHeight),
+        bounds,
         metrics: {
             width: frame.width,
             dockHeight: frame.dockHeight,
             availableAbove: frame.availableAbove,
+            windowHeight: bounds.height,
             scale: frame.scale,
             sheetHeight,
             fit: activeSheetFit,
@@ -934,15 +941,18 @@ function refreshAcrylicMaterial(win = mainWindow) {
 
     applyAcrylicMaterial(win);
 
-    if (!currentWindowBackdrop().nudgeAcrylic) {
-        return;
+    if (currentWindowBackdrop().nudgeAcrylic) {
+        // Electron 29 frameless acrylic often needs a bounds nudge before DWM paints the blur.
+        const bounds = win.getBounds();
+        win.setBounds({ ...bounds, height: bounds.height + 1 }, false);
+        win.setBounds(bounds, false);
+        applyAcrylicMaterial(win);
     }
 
-    // Electron 29 frameless acrylic often needs a bounds nudge before DWM paints the blur.
-    const bounds = win.getBounds();
-    win.setBounds({ ...bounds, height: bounds.height + 1 }, false);
-    win.setBounds(bounds, false);
-    applyAcrylicMaterial(win);
+    // Bounds and material updates can clear the shaped region on Windows.
+    if (win === mainWindow) {
+        applyLauncherLayout();
+    }
 }
 
 function applyWindowShape(layout) {
@@ -951,7 +961,7 @@ function applyWindowShape(layout) {
     }
 
     try {
-        mainWindow.setShape(shapesForSheet(layout.frame, layout.sheetHeight));
+        mainWindow.setShape(shapesForSheet(layout.frame, layout.sheetHeight, layout.bounds.height));
     } catch (error) {
         console.warn('Window shape update failed:', error?.message || error);
     }
