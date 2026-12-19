@@ -745,17 +745,12 @@ class ZenLauncherPreferences {
                 transition:opacity 0.24s ease, transform 0.34s cubic-bezier(0.25, 0.8, 0.2, 1), visibility 0s linear 0.34s;
                 background-color:var(--zen-acrylic, #1c1c1c);
                 background-image:none;
-                background-size:auto, 140px 140px;
-                background-repeat:no-repeat, repeat;
                 border:none;
                 border-radius:0;
                 box-shadow:none;
                 z-index:30;
                 box-sizing:border-box;
                 padding:12px 16px;
-            }
-            html[data-glassmorphism="true"] .program-browser {
-                background-image:var(--zen-acrylic-sheen), var(--zen-acrylic-noise);
             }
             .program-browser.open {
                 opacity:1;
@@ -1837,7 +1832,7 @@ class ZenLauncherPreferences {
             }),
             this.#createSettingRow({
                 title: '런처 투명도',
-                description: '0은 기본 농도, 100은 가장 투명합니다. 글자와 아이콘은 선명하게 유지됩니다.',
+                description: '0은 기본 농도, 100은 가장 투명합니다. 글래스모피즘에서는 배경 틴트만 바뀌고, 안쪽 면과 글자·아이콘은 선명하게 유지됩니다.',
                 control: rangeControl
             }),
             this.#createSettingRow({
