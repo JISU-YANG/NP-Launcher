@@ -1874,7 +1874,7 @@ class ZenLauncherPreferences {
                 date.textContent = String(info.releaseDate).replace(/-/g, '.');
             }
         }).catch(() => {
-            version.textContent = 'v2.3.10';
+            version.textContent = 'v2.3.11';
         });
 
         return page;

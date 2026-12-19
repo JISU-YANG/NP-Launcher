@@ -1,7 +1,7 @@
 {
   "name": "zen-launcher",
   "productName": "ZEN Launcher",
-  "version": "2.3.10",
+  "version": "2.3.11",
   "releaseDate": "2026-12-19",
   "description": "![](./doc/thumbnail-01.png)",
   "main": "main.js",
@@ -40,8 +40,8 @@
       "releaseType": "release"
     },
     "releaseInfo": {
-      "releaseName": "v2.3.10",
-      "releaseNotes": "Windows에서 시트를 열면 회색 면이 덮이던 문제를 고쳤습니다.\n\n시스템 아크릴이 그리던 회색 배경을 끄고, 바탕화면 블러는 기존처럼 유지합니다."
+      "releaseName": "v2.3.11",
+      "releaseNotes": "런처 뒤로 다른 창이 흐리게 비치도록 아크릴을 맞췄습니다.\n\n설정 시트를 열면 블러도 시트까지 같이 덮입니다.\n\n라이트 테마는 흰 광택을 낮춰 시트에서도 블러가 보이게 했습니다."
     },
     "win": {
       "icon": "src/app/ZEN-Launcher.png",
