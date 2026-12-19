@@ -137,15 +137,5 @@ contextBridge.exposeInMainWorld('zenLauncher', {
             ipcRenderer.removeListener('zen-launcher:layout-metrics', listener);
         };
     },
-    onAcrylicBackdrop(handler) {
-        if (typeof handler !== 'function') {
-            return () => {};
-        }
-
-        const listener = (_event, payload) => handler(payload);
-        ipcRenderer.on('zen-launcher:acrylic-backdrop', listener);
-        return () => {
-            ipcRenderer.removeListener('zen-launcher:acrylic-backdrop', listener);
-        };
-    }
+    osMaterial: process.platform === 'win32' || process.platform === 'darwin' ? 'os' : 'fallback'
 });

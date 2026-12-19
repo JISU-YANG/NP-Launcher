@@ -102,6 +102,41 @@ function shapeForSheet(frame, sheetHeight) {
     };
 }
 
+const SHELL_RADIUS = 18;
+
+function roundedRectsForShape(rect, radius = SHELL_RADIUS) {
+    const x = Math.round(Number(rect?.x) || 0);
+    const y = Math.round(Number(rect?.y) || 0);
+    const width = Math.max(1, Math.round(Number(rect?.width) || 1));
+    const height = Math.max(1, Math.round(Number(rect?.height) || 1));
+    const corner = Math.max(0, Math.min(Math.round(Number(radius) || 0), Math.floor(width / 2), Math.floor(height / 2)));
+
+    if (corner <= 0) {
+        return [{ x, y, width, height }];
+    }
+
+    const rects = [{
+        x,
+        y: y + corner,
+        width,
+        height: Math.max(1, height - (corner * 2))
+    }];
+
+    for (let i = 0; i < corner; i += 1) {
+        const dy = corner - i - 0.5;
+        const inset = Math.round(corner - Math.sqrt(Math.max(0, (corner * corner) - (dy * dy))));
+        const rowWidth = Math.max(1, width - (inset * 2));
+        rects.push({ x: x + inset, y: y + i, width: rowWidth, height: 1 });
+        rects.push({ x: x + inset, y: y + height - 1 - i, width: rowWidth, height: 1 });
+    }
+
+    return rects;
+}
+
+function shapesForSheet(frame, sheetHeight) {
+    return roundedRectsForShape(shapeForSheet(frame, sheetHeight));
+}
+
 function normalizeSheetFit(fit) {
     return SHEET_FITS.has(fit) ? fit : 'closed';
 }
@@ -116,5 +151,7 @@ module.exports = {
     sheetHeightForFit,
     boundsForSheet,
     shapeForSheet,
+    roundedRectsForShape,
+    shapesForSheet,
     normalizeSheetFit
 };
