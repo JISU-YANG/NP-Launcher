@@ -1,7 +1,7 @@
 {
   "name": "zen-launcher",
   "productName": "ZEN Launcher",
-  "version": "2.3.11",
+  "version": "2.3.12",
   "releaseDate": "2026-12-19",
   "description": "![](./doc/thumbnail-01.png)",
   "main": "main.js",
@@ -40,8 +40,8 @@
       "releaseType": "release"
     },
     "releaseInfo": {
-      "releaseName": "v2.3.11",
-      "releaseNotes": "런처 뒤로 다른 창이 흐리게 비치도록 아크릴을 맞췄습니다.\n\n설정 시트를 열면 블러도 시트까지 같이 덮입니다.\n\n라이트 테마는 흰 광택을 낮춰 시트에서도 블러가 보이게 했습니다."
+      "releaseName": "v2.3.12",
+      "releaseNotes": "라이트 아이콘 칸 위쪽의 흰 하이라이트를 뺐습니다.\n\n다크 배경의 노이즈를 낮춰 면이 덜 거칠게 보이게 했습니다.\n\n다크 테마의 검색 칸과 폴더 행을 배경보다 진하게 맞춰 글자가 더 잘 보이게 했습니다."
     },
     "win": {
       "icon": "src/app/ZEN-Launcher.png",
