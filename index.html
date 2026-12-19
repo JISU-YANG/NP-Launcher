@@ -6971,8 +6971,6 @@
             --zen-acrylic: rgba(28, 28, 28, calc(0.58 * var(--zen-tint-scale, 1)));
             --zen-acrylic-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.02));
             --zen-acrylic-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.08'/%3E%3C/svg%3E");
-            --zen-acrylic-blur: 28px;
-            --zen-acrylic-saturate: 1.35;
         }
 
         body[data-theme="light"] {
@@ -6980,29 +6978,12 @@
             --zen-acrylic-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
         }
 
-        #acrylic-stage {
-            position: fixed;
-            inset: 0;
-            z-index: 16;
-            overflow: hidden;
-            pointer-events: none;
-            clip-path: inset(calc(100% - var(--dock-height) - var(--sheet-size)) 0 0 0 round 18px);
-            transition: clip-path var(--sheet-duration) cubic-bezier(0.2, 0.8, 0.2, 1);
+        html[data-os-material="fallback"] {
+            --zen-acrylic: rgba(28, 28, 28, calc(0.92 * var(--zen-tint-scale, 1)));
         }
 
-        #acrylic-blur {
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            width: 25%;
-            height: 25%;
-            background-image: var(--acrylic-backdrop, none);
-            background-position: center;
-            background-repeat: no-repeat;
-            background-size: 100% 100%;
-            filter: blur(9px) saturate(var(--zen-acrylic-saturate));
-            transform: translate(-50%, -50%) scale(4.4);
-            transform-origin: center;
+        html[data-os-material="fallback"] body[data-theme="light"] {
+            --zen-acrylic: rgba(236, 240, 244, calc(0.92 * var(--zen-tint-scale, 1)));
         }
 
         #launcher-shell,
@@ -7087,9 +7068,6 @@
     </style>
 </head>
 <body>
-    <div id="acrylic-stage" aria-hidden="true">
-        <div id="acrylic-blur"></div>
-    </div>
     <div id="container">
         <div id="launcher-shell">
             <div id="left-box">
@@ -7318,7 +7296,9 @@
         </div>
     </div>
     <script src="./zenDialog.js"></script>
-    <script src="./acrylicBackdrop.js"></script>
+    <script>
+        document.documentElement.dataset.osMaterial = window.zenLauncher?.osMaterial === 'os' ? 'os' : 'fallback';
+    </script>
     <script src="./sheetMotion.js"></script>
     <script src="./src/main/domain/launcher/launcherSlots.js"></script>
     <script src="./src/main/domain/launcher/recommendedGalleries.js"></script>
