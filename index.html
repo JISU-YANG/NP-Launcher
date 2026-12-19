@@ -6094,9 +6094,9 @@
 
         :root {
             --zen-shell: #1c1c1c;
-            --zen-plate: rgba(38, 38, 38, calc(0.70 * var(--zen-tint-scale, 1)));
-            --zen-tile: rgba(48, 48, 48, calc(0.82 * var(--zen-tint-scale, 1)));
-            --zen-hover: rgba(58, 58, 58, calc(0.90 * var(--zen-tint-scale, 1)));
+            --zen-plate: rgba(38, 38, 38, calc(0.64 * var(--zen-tint-scale, 1)));
+            --zen-tile: rgba(48, 48, 48, calc(0.72 * var(--zen-tint-scale, 1)));
+            --zen-hover: rgba(58, 58, 58, calc(0.80 * var(--zen-tint-scale, 1)));
             --zen-ink: #ffffff;
             --zen-soft: #c8c8c8;
             --zen-muted: #8c8c8c;
@@ -6108,9 +6108,9 @@
 
         body[data-theme="light"] {
             --zen-shell: #e7ebf0;
-            --zen-plate: rgba(247, 248, 250, calc(0.74 * var(--zen-tint-scale, 1)));
-            --zen-tile: rgba(255, 255, 255, calc(0.86 * var(--zen-tint-scale, 1)));
-            --zen-hover: rgba(228, 233, 239, calc(0.92 * var(--zen-tint-scale, 1)));
+            --zen-plate: rgba(247, 248, 250, calc(0.64 * var(--zen-tint-scale, 1)));
+            --zen-tile: rgba(255, 255, 255, calc(0.74 * var(--zen-tint-scale, 1)));
+            --zen-hover: rgba(228, 233, 239, calc(0.82 * var(--zen-tint-scale, 1)));
             --zen-ink: #1c1c1c;
             --zen-soft: #3d4650;
             --zen-muted: #6a7380;
@@ -6970,8 +6970,8 @@
         }
 
         body[data-theme="light"] {
-            --zen-acrylic: rgba(236, 240, 244, calc(0.62 * var(--zen-tint-scale, 1)));
-            --zen-acrylic-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.12));
+            --zen-acrylic: rgba(236, 240, 244, calc(0.55 * var(--zen-tint-scale, 1)));
+            --zen-acrylic-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
         }
 
         #acrylic-stage {
@@ -6981,6 +6981,7 @@
             overflow: hidden;
             pointer-events: none;
             clip-path: inset(calc(100% - var(--dock-height) - var(--sheet-size)) 0 0 0 round 18px);
+            transition: clip-path var(--sheet-duration) cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
         #acrylic-blur {
