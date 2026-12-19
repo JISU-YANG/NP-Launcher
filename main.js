@@ -29,6 +29,7 @@ const {
     shouldReduceResourcesDuringFullscreen
 } = require('./src/main/infrastructure/windows/foregroundFullscreen');
 const { readMasterMute } = require('./src/main/infrastructure/windows/masterMute');
+const { resolveWindowBackdrop } = require('./src/main/infrastructure/windows/windowBackdrop');
 const { expandEnvPath, isShellFolderLink } = require('./src/main/domain/launcher/recommendedFolders');
 const { splitExecutableCommand } = require('./src/main/domain/launcher/executableCommand');
 
@@ -48,6 +49,7 @@ const DEFAULT_APPEARANCE_SETTINGS = Object.freeze({
     suppressShortcutDuringFullscreen: false,
     minimizeResourcesDuringFullscreen: true,
     launchAtStartup: false,
+    glassmorphismEnabled: false,
     positionOffsetX: 0,
     positionOffsetY: 0
 });
@@ -80,6 +82,7 @@ let searchShortcutInFlight = false;
 let searchShortcutHold = false;
 let lastOtherAppFullscreen = false;
 let resourceSaverActive = false;
+let appearancePreview = null;
 let appTray = null;
 let autoUpdaterController = null;
 const reverseGeocodeCache = new Map();
@@ -97,6 +100,7 @@ function normalizeAppearanceSettings(value = {}) {
     const suppressShortcutDuringFullscreen = value?.suppressShortcutDuringFullscreen === true;
     const minimizeResourcesDuringFullscreen = value?.minimizeResourcesDuringFullscreen !== false;
     const launchAtStartup = value?.launchAtStartup === true;
+    const glassmorphismEnabled = value?.glassmorphismEnabled === true;
     const positionOffset = normalizePositionOffset(value);
 
     return {
@@ -107,6 +111,7 @@ function normalizeAppearanceSettings(value = {}) {
         suppressShortcutDuringFullscreen,
         minimizeResourcesDuringFullscreen,
         launchAtStartup,
+        glassmorphismEnabled,
         positionOffsetX: positionOffset.x,
         positionOffsetY: positionOffset.y
     };
@@ -127,21 +132,44 @@ function loadAppearanceSettings() {
     return normalizeAppearanceSettings(store.get(APPEARANCE_SETTINGS_KEY));
 }
 
+function currentAppearanceSettings() {
+    return appearancePreview || loadAppearanceSettings();
+}
+
+function currentWindowBackdrop() {
+    const appearance = currentAppearanceSettings();
+    return resolveWindowBackdrop({
+        platform: process.platform,
+        glassmorphismEnabled: appearance.glassmorphismEnabled,
+        themeMode: appearance.themeMode
+    });
+}
+
 function saveAppearanceSettings(value) {
     const normalizedSettings = normalizeAppearanceSettings(value);
     store.set(APPEARANCE_SETTINGS_KEY, normalizedSettings);
+    appearancePreview = null;
     syncFullscreenMode(normalizedSettings);
     applyLaunchAtStartup(normalizedSettings.launchAtStartup);
     publishLauncherLayout();
+    refreshAcrylicMaterial();
     return normalizedSettings;
+}
+
+function previewAppearanceSettings(value) {
+    appearancePreview = normalizeAppearanceSettings(value);
+    refreshAcrylicMaterial();
+    return appearancePreview;
 }
 
 function clearAppearanceSettings() {
     store.delete(APPEARANCE_SETTINGS_KEY);
+    appearancePreview = null;
     const settings = loadAppearanceSettings();
     syncFullscreenMode(settings);
     applyLaunchAtStartup(settings.launchAtStartup);
     publishLauncherLayout();
+    refreshAcrylicMaterial();
     return settings;
 }
 
@@ -870,24 +898,22 @@ function readLauncherLayout() {
     };
 }
 
-function usesOsBackdropMaterial() {
-    return process.platform === 'win32' || process.platform === 'darwin';
-}
-
 function applyAcrylicMaterial(win = mainWindow) {
     if (!win || win.isDestroyed()) {
         return;
     }
 
+    const backdrop = currentWindowBackdrop();
+
     try {
-        win.setBackgroundColor('#00000000');
+        win.setBackgroundColor(backdrop.backgroundColor);
     } catch (error) {
-        console.warn('Transparent background failed:', error?.message || error);
+        console.warn('Window background failed:', error?.message || error);
     }
 
     if (process.platform === 'win32' && typeof win.setBackgroundMaterial === 'function') {
         try {
-            win.setBackgroundMaterial('acrylic');
+            win.setBackgroundMaterial(backdrop.backgroundMaterial);
         } catch (error) {
             console.warn('Acrylic material failed:', error?.message || error);
         }
@@ -895,7 +921,7 @@ function applyAcrylicMaterial(win = mainWindow) {
 
     if (process.platform === 'darwin' && typeof win.setVibrancy === 'function') {
         try {
-            win.setVibrancy('under-window');
+            win.setVibrancy(backdrop.vibrancy);
         } catch (error) {
             console.warn('Vibrancy failed:', error?.message || error);
         }
@@ -909,7 +935,7 @@ function refreshAcrylicMaterial(win = mainWindow) {
 
     applyAcrylicMaterial(win);
 
-    if (process.platform !== 'win32') {
+    if (!currentWindowBackdrop().nudgeAcrylic) {
         return;
     }
 
@@ -963,16 +989,17 @@ function publishLauncherLayout() {
 
 function createWindow() {
     const initialLayout = readLauncherLayout();
+    const initialBackdrop = currentWindowBackdrop();
     const win = new BrowserWindow({
         width: initialLayout.bounds.width,
         height: initialLayout.bounds.height,
         frame: false,
         // Windows acrylic uses the OS compositor, which needs an opaque window surface.
-        transparent: !usesOsBackdropMaterial(),
-        backgroundColor: '#00000000',
-        backgroundMaterial: process.platform === 'win32' ? 'acrylic' : undefined,
-        vibrancy: process.platform === 'darwin' ? 'under-window' : undefined,
-        visualEffectState: process.platform === 'darwin' ? 'active' : undefined,
+        transparent: initialBackdrop.transparent,
+        backgroundColor: initialBackdrop.backgroundColor,
+        backgroundMaterial: initialBackdrop.backgroundMaterial,
+        vibrancy: initialBackdrop.vibrancy || undefined,
+        visualEffectState: initialBackdrop.visualEffectState,
         thickFrame: false,
         resizable: false,
         show: false,
@@ -1275,6 +1302,10 @@ ipcMain.handle('zen-launcher:save-category-data', async (_event, category, items
 
 ipcMain.handle('zen-launcher:save-appearance-settings', async (_event, settings) => {
     return saveAppearanceSettings(settings);
+});
+
+ipcMain.handle('zen-launcher:preview-appearance-settings', async (_event, settings) => {
+    return previewAppearanceSettings(settings);
 });
 
 ipcMain.handle('zen-launcher:clear-data', async () => {

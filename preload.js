@@ -84,6 +84,9 @@ contextBridge.exposeInMainWorld('zenLauncher', {
     saveAppearanceSettings(settings) {
         return ipcRenderer.invoke('zen-launcher:save-appearance-settings', settings);
     },
+    previewAppearanceSettings(settings) {
+        return ipcRenderer.invoke('zen-launcher:preview-appearance-settings', settings);
+    },
     exportSettings() {
         return ipcRenderer.invoke('zen-launcher:export-settings');
     },
