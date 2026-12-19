@@ -53,7 +53,8 @@
 
         #container {
             position: fixed;
-            bottom: 0;
+            top: calc(var(--window-height, 100vh) - var(--dock-height, 420px));
+            bottom: auto;
             width: 100%;
             height: 400px;
             z-index: 18;
@@ -5125,6 +5126,7 @@
             --focus-ring: rgba(220, 220, 220, 0.85);
             --hairline: rgba(255, 255, 255, 0.12);
             --dock-height: 420px;
+            --window-height: 100vh;
             --folder-column: clamp(180px, 22vw, 280px);
             --layout-scale: 1;
             --sheet-size: 0px;
@@ -5572,9 +5574,12 @@
         }
 
         #editor {
-            bottom: var(--dock-height);
+            top: calc(var(--window-height, 100vh) - var(--dock-height) - var(--sheet-size));
+            bottom: auto;
             height: var(--sheet-size);
-            transition: height var(--sheet-duration) cubic-bezier(0.2, 0.8, 0.2, 1);
+            transition:
+                top var(--sheet-duration) cubic-bezier(0.2, 0.8, 0.2, 1),
+                height var(--sheet-duration) cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
         #editor[data-panel="settings"] {
@@ -5584,11 +5589,7 @@
         #editor::before,
         #editor.open::before,
         #editor.closing::before {
-            top: 0;
-            height: 1px;
-            animation: none;
-            background: var(--hairline);
-            opacity: 1;
+            content: none;
         }
 
         #editor-s-surface {
