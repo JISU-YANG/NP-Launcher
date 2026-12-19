@@ -46,6 +46,7 @@
         const root = document.documentElement;
         root.style.setProperty('--layout-scale', String(nextMetrics.scale || 1));
         root.style.setProperty('--dock-height', `${nextMetrics.dockHeight || 420}px`);
+        root.style.setProperty('--window-height', `${(nextMetrics.dockHeight || 420) + (nextMetrics.availableAbove || 0)}px`);
         if (!sheet) {
             return;
         }
