@@ -29,7 +29,15 @@ const {
     shouldReduceResourcesDuringFullscreen
 } = require('./src/main/infrastructure/windows/foregroundFullscreen');
 const { readMasterMute } = require('./src/main/infrastructure/windows/masterMute');
-const { cropRectForWindow, pickScreenSource } = require('./src/main/infrastructure/windows/desktopBackdrop');
+const {
+    ACRYLIC_JPEG_QUALITY,
+    cropRectForWindow,
+    pickScreenSource,
+    backdropThumbnailSize,
+    fitBackdropSize,
+    jpegDataUrl,
+    sameBackdropBytes
+} = require('./src/main/infrastructure/windows/desktopBackdrop');
 const { expandEnvPath, isShellFolderLink } = require('./src/main/domain/launcher/recommendedFolders');
 const { splitExecutableCommand } = require('./src/main/domain/launcher/executableCommand');
 
@@ -77,6 +85,7 @@ let acrylicBackdropTimer = null;
 let acrylicBackdropRefreshTimer = null;
 let acrylicBackdropHiding = false;
 let lastAcrylicBackdrop = null;
+let lastAcrylicBackdropJpeg = null;
 const ACRYLIC_BACKDROP_REFRESH_MS = 700;
 let devWatchers = [];
 let pendingRelaunch = false;
@@ -998,10 +1007,7 @@ async function captureAcrylicBackdrop(win = mainWindow) {
         try {
             const sources = await desktopCapturer.getSources({
                 types: ['screen'],
-                thumbnailSize: {
-                    width: Math.max(1, Math.round(display.bounds.width * display.scaleFactor)),
-                    height: Math.max(1, Math.round(display.bounds.height * display.scaleFactor))
-                }
+                thumbnailSize: backdropThumbnailSize(display.bounds)
             });
             const source = pickScreenSource(sources, display.id);
             if (!source || source.thumbnail.isEmpty()) {
@@ -1015,11 +1021,25 @@ async function captureAcrylicBackdrop(win = mainWindow) {
                 return null;
             }
 
+            const fitted = fitBackdropSize(cropped.getSize());
+            const prepared = fitted.width === cropped.getSize().width && fitted.height === cropped.getSize().height
+                ? cropped
+                : cropped.resize({
+                    width: fitted.width,
+                    height: fitted.height,
+                    quality: 'good'
+                });
+            const jpeg = prepared.toJPEG(ACRYLIC_JPEG_QUALITY);
+            if (sameBackdropBytes(lastAcrylicBackdropJpeg, jpeg) && lastAcrylicBackdrop) {
+                return lastAcrylicBackdrop;
+            }
+
             const payload = {
-                dataUrl: cropped.toDataURL(),
+                dataUrl: jpegDataUrl(jpeg),
                 width: bounds.width,
                 height: bounds.height
             };
+            lastAcrylicBackdropJpeg = jpeg;
             publishAcrylicBackdrop(win, payload);
             return payload;
         } catch (error) {
