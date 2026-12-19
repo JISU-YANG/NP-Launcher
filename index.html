@@ -6094,9 +6094,9 @@
 
         :root {
             --zen-shell: #1c1c1c;
-            --zen-plate: rgba(38, 38, 38, calc(0.64 * var(--zen-tint-scale, 1)));
-            --zen-tile: rgba(48, 48, 48, calc(0.72 * var(--zen-tint-scale, 1)));
-            --zen-hover: rgba(58, 58, 58, calc(0.80 * var(--zen-tint-scale, 1)));
+            --zen-plate: rgba(38, 38, 38, calc(0.78 * var(--zen-tint-scale, 1)));
+            --zen-tile: rgba(48, 48, 48, calc(0.86 * var(--zen-tint-scale, 1)));
+            --zen-hover: rgba(58, 58, 58, calc(0.92 * var(--zen-tint-scale, 1)));
             --zen-ink: #ffffff;
             --zen-soft: #c8c8c8;
             --zen-muted: #8c8c8c;
@@ -6364,6 +6364,7 @@
             border: none;
             border-radius: 10px;
             background: var(--zen-tile);
+            box-shadow: none;
         }
 
         #icon-area > .icon-entry:hover > a,
@@ -6614,6 +6615,11 @@
             background-image: none;
             box-shadow: none;
             transition: background-color 0.18s ease, border-color 0.18s ease;
+        }
+
+        #folder-area > button.zen-slot-add,
+        body[data-theme="light"] #folder-area > button.zen-slot-add {
+            background: var(--zen-tile);
         }
 
         #gallery-area > button.zen-slot-add {
@@ -6964,7 +6970,7 @@
         :root {
             --zen-acrylic: rgba(28, 28, 28, calc(0.58 * var(--zen-tint-scale, 1)));
             --zen-acrylic-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.02));
-            --zen-acrylic-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E");
+            --zen-acrylic-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.08'/%3E%3C/svg%3E");
             --zen-acrylic-blur: 28px;
             --zen-acrylic-saturate: 1.35;
         }
@@ -7033,6 +7039,8 @@
         #search-area,
         #folder-area .list-item,
         #folder-area .zen-slot-add,
+        #folder-area > button.zen-slot-add,
+        body[data-theme="light"] #folder-area > button.zen-slot-add,
         #footer-power,
         #footer-settings,
         #launcher-brand,
@@ -7042,6 +7050,7 @@
         #gallery-area > .gallery-entry > a,
         #gallery-area > .gallery-entry > .launcher {
             background: var(--zen-tile);
+            box-shadow: none;
         }
 
         #icon-area > .icon-entry:hover > a,
