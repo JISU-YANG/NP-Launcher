@@ -743,7 +743,7 @@ class ZenLauncherPreferences {
                 pointer-events:none;
                 transform:translateY(12px);
                 transition:opacity 0.24s ease, transform 0.34s cubic-bezier(0.25, 0.8, 0.2, 1), visibility 0s linear 0.34s;
-                background-color:var(--zen-acrylic, #1c1c1c);
+                background-color:var(--zen-shell, #1c1c1c);
                 background-image:none;
                 border:none;
                 border-radius:0;

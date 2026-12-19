@@ -7005,12 +7005,17 @@
         #launcher-shell,
         body[data-theme="light"] #launcher-shell,
         #editor-s-surface,
-        body[data-theme="light"] #editor-s-surface,
+        body[data-theme="light"] #editor-s-surface {
+            background-color: var(--zen-acrylic);
+            background-image: none;
+            box-shadow: inset 0 0 0 1px var(--hairline, rgba(255, 255, 255, 0.12));
+        }
+
         #editor[data-panel="settings"] #editor-s-surface,
         body[data-theme="light"] #editor[data-panel="settings"] #editor-s-surface,
         #slot-editor,
         .program-browser {
-            background-color: var(--zen-acrylic);
+            background-color: var(--zen-shell, #1c1c1c);
             background-image: none;
             box-shadow: inset 0 0 0 1px var(--hairline, rgba(255, 255, 255, 0.12));
         }
